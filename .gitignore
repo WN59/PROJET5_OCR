@@ -5,6 +5,10 @@
 # Notes personnelles / suivi local (hors dépôt)
 local/
 
+# Contexte de l'assistant IA (local, hors dépôt)
+CLAUDE.md
+.claude/
+
 # OS / IDE
 .DS_Store
 Thumbs.db
