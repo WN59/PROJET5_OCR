@@ -1,0 +1,25 @@
+import { Topic } from './topic.model';
+
+export interface UserProfile {
+  id: number;
+  email: string;
+  username: string;
+  subscriptions: Topic[];
+}
+
+export interface AuthResponse {
+  token: string;
+  type: string;
+  user: UserProfile;
+}
+
+export interface RegisterPayload {
+  email: string;
+  username: string;
+  password: string;
+}
+
+export interface LoginPayload {
+  login: string;
+  password: string;
+}

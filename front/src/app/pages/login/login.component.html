@@ -1,0 +1,35 @@
+<div class="page">
+  <h1>Connexion</h1>
+  <p class="hint">E-mail ou nom d’utilisateur + mot de passe</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+    <mat-form-field appearance="outline">
+      <mat-label>E-mail ou nom d’utilisateur</mat-label>
+      <input matInput formControlName="login" autocomplete="username" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Mot de passe</mat-label>
+      <input
+        matInput
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+      />
+    </mat-form-field>
+
+    @if (error(); as errMsg) {
+      <p class="error" role="alert">{{ errMsg }}</p>
+    }
+
+    <button matButton="filled" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Connexion…' : 'Se connecter' }}
+    </button>
+  </form>
+
+  <p class="links">
+    <a routerLink="/register">Créer un compte</a>
+    ·
+    <a routerLink="/">Accueil</a>
+  </p>
+</div>

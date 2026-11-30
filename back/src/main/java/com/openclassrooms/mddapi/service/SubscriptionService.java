@@ -1,0 +1,78 @@
+package com.openclassrooms.mddapi.service;
+
+import com.openclassrooms.mddapi.dto.TopicDto;
+import com.openclassrooms.mddapi.entity.Subscription;
+import com.openclassrooms.mddapi.entity.Topic;
+import com.openclassrooms.mddapi.entity.User;
+import com.openclassrooms.mddapi.exception.ConflictException;
+import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
+import com.openclassrooms.mddapi.repository.SubscriptionRepository;
+import com.openclassrooms.mddapi.repository.TopicRepository;
+import com.openclassrooms.mddapi.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Abonnement / désabonnement d’un utilisateur à un thème.
+ */
+@Service
+public class SubscriptionService {
+
+	private static final Logger log = LoggerFactory.getLogger(SubscriptionService.class);
+
+	private final SubscriptionRepository subscriptionRepository;
+	private final TopicRepository topicRepository;
+	private final UserRepository userRepository;
+
+	public SubscriptionService(
+			SubscriptionRepository subscriptionRepository,
+			TopicRepository topicRepository,
+			UserRepository userRepository
+	) {
+		this.subscriptionRepository = subscriptionRepository;
+		this.topicRepository = topicRepository;
+		this.userRepository = userRepository;
+	}
+
+	@Transactional
+	public TopicDto subscribe(Long topicId, Authentication authentication) {
+		User user = requireManagedUser(authentication);
+		Topic topic = topicRepository.findById(topicId)
+				.orElseThrow(() -> ResourceNotFoundException.of("Topic", topicId));
+
+		if (subscriptionRepository.existsByUserAndTopic(user, topic)) {
+			throw new ConflictException("Vous êtes déjà abonné à ce thème.");
+		}
+
+		subscriptionRepository.save(Subscription.builder()
+				.user(user)
+				.topic(topic)
+				.build());
+
+		log.info("Abonnement OK — userId={}, topicId={}", user.getId(), topicId);
+		return TopicDto.fromEntity(topic);
+	}
+
+	@Transactional
+	public void unsubscribe(Long topicId, Authentication authentication) {
+		User user = requireManagedUser(authentication);
+		Topic topic = topicRepository.findById(topicId)
+				.orElseThrow(() -> ResourceNotFoundException.of("Topic", topicId));
+
+		Subscription subscription = subscriptionRepository.findByUserAndTopic(user, topic)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						"Abonnement introuvable pour ce thème (id=" + topicId + ")."));
+
+		subscriptionRepository.delete(subscription);
+		log.info("Désabonnement OK — userId={}, topicId={}", user.getId(), topicId);
+	}
+
+	private User requireManagedUser(Authentication authentication) {
+		User principal = AuthService.requireCurrentUser(authentication);
+		return userRepository.findById(principal.getId())
+				.orElseThrow(() -> ResourceNotFoundException.of("User", principal.getId()));
+	}
+}

@@ -1,0 +1,36 @@
+<div class="page">
+  <header class="header">
+    <div>
+      <h1>Articles</h1>
+      <p class="subtitle">Consultation et création (MVP).</p>
+    </div>
+    <nav class="nav" aria-label="Navigation">
+      <a routerLink="/" matButton="tonal">Accueil</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/posts/new" matButton="filled">Nouvel article</a>
+      }
+    </nav>
+  </header>
+
+  @if (loading()) {
+    <p>Chargement…</p>
+  } @else if (error(); as errMsg) {
+    <p class="error" role="alert">{{ errMsg }}</p>
+  } @else if (posts().length) {
+    <ul class="list">
+      @for (post of posts(); track post.id) {
+        <li>
+          <a [routerLink]="['/posts', post.id]" class="card-link">
+            <strong>{{ post.title }}</strong>
+            <span class="meta">
+              {{ post.topicName }} · {{ post.authorUsername }} ·
+              {{ post.createdAt | date: 'short' }}
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="muted">Aucun article pour le moment.</p>
+  }
+</div>
