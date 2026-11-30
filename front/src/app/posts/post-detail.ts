@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Header } from '../layout/header/header';
 import { Comment } from './comment';
 import { Post } from './post';
@@ -21,7 +21,7 @@ import { apiErrorMessage } from '../shared/api-error';
 @Component({
   selector: 'app-post-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Header, DatePipe, ReactiveFormsModule],
+  imports: [Header, DatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './post-detail.html',
   styleUrl: './post-detail.scss',
 })
