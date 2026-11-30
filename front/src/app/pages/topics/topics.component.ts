@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import { Topic } from '../../core/models/topic.model';
 import { AuthService } from '../../core/services/auth.service';
 import { TopicService } from '../../core/services/topic.service';
@@ -51,7 +52,8 @@ export class TopicsComponent implements OnInit {
     this.actionError.set(null);
     this.busyId.set(topic.id);
 
-    const request$ = this.isSubscribed(topic.id)
+    const subscribed = this.isSubscribed(topic.id);
+    const request$: Observable<unknown> = subscribed
       ? this.topicsApi.unsubscribe(topic.id)
       : this.topicsApi.subscribe(topic.id);
 
@@ -59,7 +61,7 @@ export class TopicsComponent implements OnInit {
       next: () => {
         this.subscribedIds.update((ids) => {
           const next = new Set(ids);
-          if (next.has(topic.id)) {
+          if (subscribed) {
             next.delete(topic.id);
           } else {
             next.add(topic.id);
