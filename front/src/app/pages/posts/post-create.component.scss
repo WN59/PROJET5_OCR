@@ -1,3 +1,10 @@
+.create__title {
+  margin: 0 0 var(--mdd-space-6);
+  font-size: var(--mdd-fs-xl);
+  font-weight: var(--mdd-fw-bold);
+  text-align: center;
+}
+
 .create__form {
   width: min(100%, 28rem);
   margin: 0 auto;
