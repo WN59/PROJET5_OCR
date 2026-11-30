@@ -1,0 +1,82 @@
+<header class="mdd-header">
+  <a routerLink="/feed" class="mdd-header__brand" (click)="closeMenu()" aria-label="MDD — accueil fil">
+    <img
+      ngSrc="/assets/logo_p6.png"
+      width="140"
+      height="81"
+      alt="MDD"
+      class="mdd-header__logo mdd-header__logo--desktop"
+      priority
+    />
+    <img
+      ngSrc="/assets/logo_p6.png"
+      width="92"
+      height="53"
+      alt="MDD"
+      class="mdd-header__logo mdd-header__logo--mobile"
+      priority
+    />
+  </a>
+
+  <nav class="mdd-header__nav" aria-label="Navigation principale">
+    <a
+      routerLink="/feed"
+      routerLinkActive="mdd-link--active"
+      class="mdd-link mdd-header__link"
+      >Articles</a
+    >
+    <a
+      routerLink="/topics"
+      routerLinkActive="mdd-link--active"
+      class="mdd-link mdd-header__link"
+      >Thèmes</a
+    >
+    <a
+      routerLink="/profile"
+      class="mdd-header__profile"
+      aria-label="Mon profil"
+      title="Mon profil"
+    >
+      <span class="mdd-header__avatar" aria-hidden="true">
+        <img src="/assets/icons/user.svg" width="24" height="28" alt="" />
+      </span>
+    </a>
+  </nav>
+
+  <button
+    type="button"
+    class="mdd-header__menu-btn"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="mdd-mobile-menu"
+    aria-label="Ouvrir le menu"
+    (click)="toggleMenu()"
+  >
+    <img src="/assets/icons/menu.svg" width="24" height="16" alt="" />
+  </button>
+</header>
+
+@if (menuOpen()) {
+  <div
+    id="mdd-mobile-menu"
+    class="mdd-header__drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu"
+  >
+    <nav class="mdd-header__drawer-nav" aria-label="Menu mobile">
+      <a routerLink="/feed" class="mdd-link" (click)="closeMenu()">Articles</a>
+      <a routerLink="/topics" class="mdd-link" (click)="closeMenu()">Thèmes</a>
+      <a routerLink="/profile" class="mdd-header__drawer-profile" (click)="closeMenu()">
+        <span class="mdd-header__avatar" aria-hidden="true">
+          <img src="/assets/icons/user.svg" width="24" height="28" alt="" />
+        </span>
+        <span>Mon profil</span>
+      </a>
+      @if (auth.isLoggedIn()) {
+        <button type="button" class="mdd-btn--danger-text" (click)="logout()">
+          Se déconnecter
+        </button>
+      }
+    </nav>
+  </div>
+}

@@ -1,14 +1,18 @@
 @use '@angular/material' as mat;
+@use './styles/theme-colors' as mdd-theme;
+@use './styles/tokens';
+@use './styles/utilities';
 
 html {
   height: 100%;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        theme-type: light,
+        primary: mdd-theme.$primary-palette,
+        tertiary: mdd-theme.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: Inter,
       density: 0,
     )
   );
@@ -16,9 +20,33 @@ html {
 
 body {
   color-scheme: light;
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background-color: var(--mdd-surface);
+  color: var(--mdd-text);
   font: var(--mat-sys-body-medium);
+  font-family: var(--mdd-font);
   margin: 0;
-  height: 100%;
+  min-height: 100%;
+  line-height: var(--mdd-lh);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Align Material filled buttons on primary brand when used */
+button.mat-mdc-button-base[matButton='filled'],
+a.mat-mdc-button-base[matButton='filled'] {
+  --mdc-filled-button-container-color: var(--mdd-primary);
+  --mdc-filled-button-label-text-color: var(--mdd-on-primary);
 }
