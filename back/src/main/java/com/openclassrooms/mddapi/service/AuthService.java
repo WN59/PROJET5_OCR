@@ -4,6 +4,7 @@ import com.openclassrooms.mddapi.dto.AuthResponse;
 import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
 import com.openclassrooms.mddapi.dto.TopicDto;
+import com.openclassrooms.mddapi.dto.UpdateProfileRequest;
 import com.openclassrooms.mddapi.dto.UserProfileDto;
 import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.User;
@@ -89,6 +90,39 @@ public class AuthService {
 	public UserProfileDto me(Authentication authentication) {
 		User user = requireCurrentUser(authentication);
 		return toProfile(user);
+	}
+
+	@Transactional
+	public AuthResponse updateProfile(Authentication authentication, UpdateProfileRequest request) {
+		User current = requireCurrentUser(authentication);
+		User user = userRepository.findById(current.getId())
+				.orElseThrow(() -> new UnauthorizedException("Authentification requise."));
+
+		String email = request.getEmail().trim().toLowerCase();
+		String username = request.getUsername().trim();
+
+		userRepository.findByEmail(email)
+				.filter(other -> !other.getId().equals(user.getId()))
+				.ifPresent(other -> {
+					throw new ConflictException("Cet e-mail est déjà utilisé.");
+				});
+		userRepository.findByUsername(username)
+				.filter(other -> !other.getId().equals(user.getId()))
+				.ifPresent(other -> {
+					throw new ConflictException("Ce nom d'utilisateur est déjà utilisé.");
+				});
+
+		user.setEmail(email);
+		user.setUsername(username);
+
+		String password = request.getPassword();
+		if (password != null && !password.isEmpty()) {
+			user.setPasswordHash(passwordEncoder.encode(password));
+		}
+
+		User saved = userRepository.save(user);
+		log.info("Profil mis à jour — userId={}", saved.getId());
+		return toAuthResponse(saved);
 	}
 
 	public static User requireCurrentUser(Authentication authentication) {

@@ -8,6 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -43,7 +44,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 		String token = header.substring(7);
 		if (jwtService.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
 			Long userId = jwtService.extractUserId(token);
-			UserDetails userDetails = userDetailsService.loadUserById(userId);
+			UserDetails userDetails;
+			try {
+				userDetails = userDetailsService.loadUserById(userId);
+			} catch (UsernameNotFoundException ex) {
+				// Jeton valide mais compte supprimé : on reste anonyme → 401 JSON via l'entry point.
+				filterChain.doFilter(request, response);
+				return;
+			}
 			UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
 					userDetails,
 					null,

@@ -3,6 +3,7 @@ package com.openclassrooms.mddapi.controller;
 import com.openclassrooms.mddapi.dto.AuthResponse;
 import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
+import com.openclassrooms.mddapi.dto.UpdateProfileRequest;
 import com.openclassrooms.mddapi.dto.UserProfileDto;
 import com.openclassrooms.mddapi.exception.GlobalExceptionHandler;
 import com.openclassrooms.mddapi.exception.UnauthorizedException;
@@ -30,6 +31,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -128,5 +130,56 @@ class AuthControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.username").value("alice"))
 				.andExpect(jsonPath("$.email").value("alice@mdd.local"));
+	}
+
+	@Test
+	void updateProfile_returnsRefreshedToken() throws Exception {
+		when(authService.updateProfile(any(), any(UpdateProfileRequest.class))).thenReturn(
+				AuthResponse.builder()
+						.token("new-jwt")
+						.user(UserProfileDto.builder()
+								.id(1L)
+								.email("alice2@mdd.local")
+								.username("alice2")
+								.subscriptions(List.of())
+								.build())
+						.build()
+		);
+
+		String body = """
+				{"email":"alice2@mdd.local","username":"alice2","password":""}
+				""";
+
+		mockMvc.perform(put("/api/auth/me")
+						.with(user("alice"))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(body))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.token").value("new-jwt"))
+				.andExpect(jsonPath("$.user.username").value("alice2"));
+	}
+	@Test
+	void updateProfile_withWeakPassword_returnsValidationError() throws Exception {
+		String body = """
+				{"email":"alice@mdd.local","username":"alice","password":"weak"}
+				""";
+
+		mockMvc.perform(put("/api/auth/me")
+						.with(user("alice"))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.errors[0].field").value("password"));
+	}
+
+	@Test
+	void login_withMalformedJson_returnsGenericBadRequest() throws Exception {
+		mockMvc.perform(post("/api/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{not json"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+				.andExpect(jsonPath("$.message").value("Requête incorrecte."));
 	}
 }

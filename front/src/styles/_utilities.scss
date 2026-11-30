@@ -1,0 +1,211 @@
+/* Utilitaires UI MDD — boutons, champs, cartes, pages */
+
+.mdd-page {
+  box-sizing: border-box;
+  width: min(100%, var(--mdd-page-max));
+  margin-inline: auto;
+  padding: var(--mdd-space-6) var(--mdd-space-4) var(--mdd-space-10);
+}
+
+.mdd-page--narrow {
+  width: min(100%, 28rem);
+}
+
+.mdd-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background: var(--mdd-card-bg);
+  border-radius: var(--mdd-radius-sm);
+  padding: var(--mdd-space-4) var(--mdd-space-5);
+  color: var(--mdd-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.mdd-card__title {
+  margin: 0 0 var(--mdd-space-2);
+  font-size: var(--mdd-fs-md);
+  font-weight: var(--mdd-fw-bold);
+  line-height: var(--mdd-lh);
+}
+
+.mdd-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--mdd-space-2) var(--mdd-space-3);
+  margin: 0 0 var(--mdd-space-3);
+  color: var(--mdd-text-muted);
+  font-size: var(--mdd-fs-xs);
+}
+
+.mdd-card__body {
+  margin: 0;
+  font-size: var(--mdd-fs-sm);
+  line-height: var(--mdd-lh);
+  color: var(--mdd-text);
+}
+
+.mdd-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--mdd-btn-h);
+  padding: 0 var(--mdd-space-5);
+  border: none;
+  border-radius: var(--mdd-radius-sm);
+  background: var(--mdd-primary);
+  color: var(--mdd-on-primary);
+  font-family: var(--mdd-font);
+  font-size: var(--mdd-fs-sm);
+  font-weight: var(--mdd-fw-bold);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mdd-btn:hover:not(:disabled) {
+  background: var(--mdd-primary-hover);
+}
+
+.mdd-btn:focus-visible {
+  outline: 2px solid var(--mdd-primary-active);
+  outline-offset: 2px;
+}
+
+.mdd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mdd-btn--ghost {
+  background: transparent;
+  color: var(--mdd-primary);
+  border: 1px solid var(--mdd-primary);
+}
+
+.mdd-btn--ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mdd-primary) 12%, transparent);
+}
+
+/* Contour noir / fond blanc — CTAs accueil (maquette) */
+.mdd-btn--outline {
+  background: var(--mdd-surface);
+  color: var(--mdd-text);
+  border: 1px solid var(--mdd-border);
+}
+
+.mdd-btn--outline:hover:not(:disabled) {
+  background: var(--mdd-surface-muted);
+}
+
+.mdd-btn--danger-text,
+.mdd-link--danger {
+  display: inline;
+  border: none;
+  background: transparent;
+  color: var(--mdd-danger);
+  font-family: var(--mdd-font);
+  font-size: var(--mdd-fs-md);
+  font-weight: var(--mdd-fw-regular);
+  line-height: var(--mdd-lh);
+  text-decoration: none;
+  min-height: auto;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mdd-btn--danger-text:hover,
+.mdd-link--danger:hover,
+.mdd-btn--danger-text:focus-visible,
+.mdd-link--danger:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+.mdd-link--danger:focus-visible {
+  outline: 2px solid var(--mdd-danger);
+  outline-offset: 2px;
+}
+
+.mdd-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mdd-space-1);
+  width: 100%;
+}
+
+.mdd-field__label {
+  font-size: var(--mdd-fs-sm);
+  color: var(--mdd-text);
+}
+
+.mdd-input,
+.mdd-textarea,
+.mdd-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--mdd-input-h);
+  padding: var(--mdd-space-3) var(--mdd-space-4);
+  border: 1px solid var(--mdd-border);
+  border-radius: var(--mdd-radius-sm);
+  background: var(--mdd-surface);
+  color: var(--mdd-text);
+  font-family: var(--mdd-font);
+  font-size: var(--mdd-fs-sm);
+}
+
+.mdd-textarea {
+  min-height: 12rem;
+  resize: vertical;
+}
+
+.mdd-input:focus-visible,
+.mdd-textarea:focus-visible,
+.mdd-select:focus-visible {
+  outline: 2px solid var(--mdd-primary);
+  outline-offset: 1px;
+}
+
+.mdd-link {
+  color: var(--mdd-text);
+  font-size: var(--mdd-fs-md);
+  text-decoration: none;
+}
+
+.mdd-link:hover,
+.mdd-link:focus-visible {
+  color: var(--mdd-primary-active);
+}
+
+.mdd-link--active {
+  color: var(--mdd-primary-active);
+}
+
+.mdd-grid-2 {
+  display: grid;
+  gap: var(--mdd-space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .mdd-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

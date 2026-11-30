@@ -1,0 +1,135 @@
+.mdd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mdd-space-4);
+  height: var(--mdd-header-h-mobile);
+  padding: 0 var(--mdd-space-3);
+  background: var(--mdd-surface);
+  border-bottom: 1px solid var(--mdd-header-border);
+}
+
+.mdd-header__brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.mdd-header__logo {
+  display: block;
+  object-fit: contain;
+}
+
+.mdd-header__logo--desktop {
+  display: none;
+}
+
+.mdd-header__logo--mobile {
+  display: block;
+  width: 92px;
+  height: 53px;
+}
+
+.mdd-header__nav {
+  display: none;
+  align-items: center;
+  gap: var(--mdd-space-5);
+}
+
+.mdd-header__link {
+  font-size: var(--mdd-fs-md);
+}
+
+.mdd-header__logout {
+  margin-right: var(--mdd-space-2);
+}
+
+.mdd-header__profile {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.mdd-header__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+
+.mdd-header__avatar img {
+  width: 24px;
+  height: 28px;
+}
+
+.mdd-header__menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mdd-header__menu-btn:focus-visible {
+  outline: 2px solid var(--mdd-primary);
+  outline-offset: 2px;
+}
+
+.mdd-header__drawer {
+  position: fixed;
+  inset: var(--mdd-header-h-mobile) 0 0 auto;
+  z-index: 20;
+  width: min(184px, 70vw);
+  min-height: calc(100vh - var(--mdd-header-h-mobile));
+  background: var(--mdd-surface);
+  border-left: 1px solid var(--mdd-header-border);
+  box-shadow: -4px 0 16px rgb(0 0 0 / 8%);
+  padding: var(--mdd-space-6) var(--mdd-space-4);
+}
+
+.mdd-header__drawer-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mdd-space-5);
+  min-height: calc(100vh - var(--mdd-header-h-mobile) - 3rem);
+}
+
+.mdd-header__drawer-profile {
+  display: inline-flex;
+  align-items: center;
+  margin-top: auto;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .mdd-header {
+    height: var(--mdd-header-h);
+    padding: 0 var(--mdd-space-5);
+  }
+
+  .mdd-header__logo--desktop {
+    display: block;
+    width: 140px;
+    height: 81px;
+  }
+
+  .mdd-header__logo--mobile {
+    display: none;
+  }
+
+  .mdd-header__nav {
+    display: flex;
+  }
+
+  .mdd-header__menu-btn,
+  .mdd-header__drawer {
+    display: none;
+  }
+}

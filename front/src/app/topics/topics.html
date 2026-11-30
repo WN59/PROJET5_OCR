@@ -1,0 +1,42 @@
+<div class="app-shell">
+  <app-header />
+
+  <main class="app-shell__body">
+    @if (loading()) {
+      <p class="status">Chargement…</p>
+    } @else if (error(); as errMsg) {
+      <p class="error" role="alert">{{ errMsg }}</p>
+    } @else {
+      @if (actionError(); as actErr) {
+        <p class="error" role="alert">{{ actErr }}</p>
+      }
+
+      @if (topics().length) {
+        <ul class="app-cards app-cards--topics">
+          @for (topic of topics(); track topic.id) {
+            <li class="mdd-card">
+              <h2 class="mdd-card__title">{{ topic.name }}</h2>
+              <p class="mdd-card__body">{{ topic.description }}</p>
+              <button
+                type="button"
+                class="mdd-btn app-card-action"
+                [disabled]="busyId() === topic.id || isSubscribed(topic.id)"
+                (click)="subscribe(topic)"
+              >
+                @if (busyId() === topic.id) {
+                  …
+                } @else if (isSubscribed(topic.id)) {
+                  Déjà abonné
+                } @else {
+                  S’abonner
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="status">Aucun thème en base.</p>
+      }
+    }
+  </main>
+</div>

@@ -76,16 +76,18 @@ public class GlobalExceptionHandler {
 				"La requête contient des données invalides.", request, errors);
 	}
 
-	/** Paramètre manquant, type incorrect, JSON illisible, argument illégal → 400. */
+	/**
+	 * Paramètre manquant, type incorrect, JSON illisible → 400.
+	 * Message générique : le message technique (types Java, détails Jackson) reste dans les logs.
+	 */
 	@ExceptionHandler({
 			MissingServletRequestParameterException.class,
 			MethodArgumentTypeMismatchException.class,
-			HttpMessageNotReadableException.class,
-			IllegalArgumentException.class
+			HttpMessageNotReadableException.class
 	})
 	public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex, WebRequest request) {
-		return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST",
-				ex.getMessage() != null ? ex.getMessage() : "Requête incorrecte.", request, null);
+		log.debug("Requête incorrecte : {}", ex.getMessage());
+		return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Requête incorrecte.", request, null);
 	}
 
 	/** Mauvaise méthode HTTP (ex. POST sur une ressource GET-only) → 405. */

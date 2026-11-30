@@ -3,6 +3,7 @@ package com.openclassrooms.mddapi.controller;
 import com.openclassrooms.mddapi.dto.AuthResponse;
 import com.openclassrooms.mddapi.dto.LoginRequest;
 import com.openclassrooms.mddapi.dto.RegisterRequest;
+import com.openclassrooms.mddapi.dto.UpdateProfileRequest;
 import com.openclassrooms.mddapi.dto.UserProfileDto;
 import com.openclassrooms.mddapi.service.AuthService;
 import jakarta.validation.Valid;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,5 +46,14 @@ public class AuthController {
 	@GetMapping("/me")
 	public ResponseEntity<UserProfileDto> me(Authentication authentication) {
 		return ResponseEntity.ok(authService.me(authentication));
+	}
+
+	/** Mise à jour profil (username, e-mail, mot de passe optionnel) → JWT rafraîchi. */
+	@PutMapping("/me")
+	public ResponseEntity<AuthResponse> updateProfile(
+			Authentication authentication,
+			@Valid @RequestBody UpdateProfileRequest request
+	) {
+		return ResponseEntity.ok(authService.updateProfile(authentication, request));
 	}
 }

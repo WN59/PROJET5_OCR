@@ -1,0 +1,55 @@
+<div class="auth">
+  <header class="auth__top">
+    <a routerLink="/" class="auth__brand" aria-label="Retour à l’accueil">
+      <img
+        ngSrc="/assets/logo_p6.png"
+        width="140"
+        height="81"
+        alt="MDD"
+        class="auth__logo"
+        priority
+      />
+    </a>
+  </header>
+
+  <main class="auth__main">
+    <a routerLink="/" class="auth__back" aria-label="Retour">
+      <img src="/assets/icons/arrow-back.svg" width="24" height="24" alt="" />
+    </a>
+
+    <h1 class="auth__title">Se connecter</h1>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth__form" novalidate>
+      <div class="mdd-field">
+        <label class="mdd-field__label" for="login-id">E-mail ou nom d’utilisateur</label>
+        <input
+          id="login-id"
+          class="mdd-input"
+          formControlName="login"
+          autocomplete="username"
+          [attr.aria-invalid]="form.controls.login.invalid && form.controls.login.touched"
+        />
+      </div>
+
+      <div class="mdd-field">
+        <label class="mdd-field__label" for="login-password">Mot de passe</label>
+        <input
+          id="login-password"
+          class="mdd-input"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+        />
+      </div>
+
+      @if (error(); as errMsg) {
+        <p class="auth__error" role="alert">{{ errMsg }}</p>
+      }
+
+      <button class="mdd-btn auth__submit" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+    </form>
+  </main>
+</div>

@@ -1,0 +1,61 @@
+<div class="app-shell">
+  <app-header />
+
+  <main class="app-shell__body detail">
+    @if (loading()) {
+      <p class="status">Chargement…</p>
+    } @else if (error(); as errMsg) {
+      <p class="error" role="alert">{{ errMsg }}</p>
+    } @else if (post(); as p) {
+      <article>
+        <h1 class="detail__title">{{ p.title }}</h1>
+        <p class="mdd-card__meta detail__meta">
+          <span>{{ p.createdAt | date: 'dd/MM/yyyy' }}</span>
+          <span>{{ p.authorUsername }}</span>
+          <span>{{ p.topicName }}</span>
+        </p>
+        <div class="detail__content">{{ p.content }}</div>
+      </article>
+
+      <section class="detail__comments" aria-labelledby="comments-title">
+        <h2 id="comments-title" class="detail__comments-title">Commentaires</h2>
+
+        @if (commentError(); as cErr) {
+          <p class="error" role="alert">{{ cErr }}</p>
+        }
+
+        @if (comments().length) {
+          <ul class="detail__comment-list">
+            @for (comment of comments(); track comment.id) {
+              <li class="detail__comment">
+                <p class="detail__comment-author">{{ comment.authorUsername }}</p>
+                <p class="detail__comment-body">{{ comment.content }}</p>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="status">Aucun commentaire pour le moment.</p>
+        }
+
+        <form class="detail__form" [formGroup]="form" (ngSubmit)="submitComment()">
+          <label class="visually-hidden" for="comment-content">Votre commentaire</label>
+          <textarea
+            id="comment-content"
+            class="mdd-textarea detail__textarea"
+            rows="3"
+            formControlName="content"
+            placeholder="Ajouter un commentaire"
+          ></textarea>
+          <button
+            type="submit"
+            class="detail__send"
+            [disabled]="submitting()"
+            [attr.aria-label]="submitting() ? 'Envoi en cours' : 'Envoyer le commentaire'"
+          >
+            <img src="/assets/icons/send.svg" width="32" height="32" alt="" />
+          </button>
+        </form>
+      </section>
+    }
+  </main>
+</div>

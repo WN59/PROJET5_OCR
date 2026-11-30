@@ -1,0 +1,40 @@
+<div class="app-shell">
+  <app-header />
+
+  <main class="app-shell__body create">
+    <h1 class="create__title">Créer un article</h1>
+
+    @if (error(); as errMsg) {
+      <p class="error" role="alert">{{ errMsg }}</p>
+    }
+
+    @if (loadingTopics()) {
+      <p class="status">Chargement des thèmes…</p>
+    } @else {
+      <form class="create__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mdd-field">
+          <label class="mdd-field__label" for="post-topic">Thème</label>
+          <select id="post-topic" class="mdd-select" formControlName="topicId">
+            @for (topic of topics(); track topic.id) {
+              <option [value]="topic.id">{{ topic.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mdd-field">
+          <label class="mdd-field__label" for="post-title">Titre de l’article</label>
+          <input id="post-title" class="mdd-input" formControlName="title" />
+        </div>
+
+        <div class="mdd-field">
+          <label class="mdd-field__label" for="post-content">Contenu de l’article</label>
+          <textarea id="post-content" class="mdd-textarea" rows="10" formControlName="content"></textarea>
+        </div>
+
+        <button class="mdd-btn create__submit" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Envoi…' : 'Envoyer' }}
+        </button>
+      </form>
+    }
+  </main>
+</div>

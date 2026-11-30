@@ -1,0 +1,101 @@
+/* Shell pages authentifiées (feed, thèmes, profil, articles) */
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--mdd-surface);
+  color: var(--mdd-text);
+}
+
+.app-shell__body {
+  width: min(100%, var(--mdd-page-max));
+  margin: 0 auto;
+  padding: var(--mdd-space-5) var(--mdd-space-4) var(--mdd-space-10);
+}
+
+.app-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mdd-space-3);
+  margin-bottom: var(--mdd-space-5);
+}
+
+.app-toolbar__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mdd-space-2);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--mdd-text);
+  font-family: var(--mdd-font);
+  font-size: var(--mdd-fs-md);
+  cursor: pointer;
+}
+
+.app-toolbar__sort:focus-visible {
+  outline: 2px solid var(--mdd-primary);
+  outline-offset: 2px;
+}
+
+.app-toolbar__sort-arrow {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.app-toolbar__sort-arrow.is-asc {
+  transform: rotate(180deg);
+}
+
+.app-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--mdd-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-cards > li {
+  min-width: 0;
+  display: flex;
+}
+
+.app-cards--topics .mdd-card {
+  min-height: 10rem;
+}
+
+.app-cards a.mdd-card {
+  flex: 1 1 auto;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.12s ease;
+}
+
+.app-cards a.mdd-card:hover,
+.app-cards a.mdd-card:focus-visible {
+  transform: translateY(-1px);
+  outline: 2px solid var(--mdd-primary);
+  outline-offset: 2px;
+}
+
+.app-card-action {
+  margin-top: auto;
+  align-self: center;
+}
+
+.status {
+  color: var(--mdd-text-muted);
+}
+
+.error {
+  color: var(--mdd-danger);
+}
+
+@media (min-width: 768px) {
+  .app-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
