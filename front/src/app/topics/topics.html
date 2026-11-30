@@ -20,9 +20,8 @@
               <button
                 type="button"
                 class="mdd-btn app-card-action"
-                [disabled]="busyId() === topic.id"
-                (click)="toggle(topic)"
-                [attr.aria-pressed]="isSubscribed(topic.id)"
+                [disabled]="busyId() === topic.id || isSubscribed(topic.id)"
+                (click)="subscribe(topic)"
               >
                 @if (busyId() === topic.id) {
                   …
