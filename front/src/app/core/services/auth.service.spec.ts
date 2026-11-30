@@ -61,4 +61,11 @@ describe('AuthService', () => {
     expect(service.isLoggedIn()).toBe(false);
     expect(localStorage.getItem('mdd_jwt')).toBeNull();
   });
+
+  it('clearSession clears token without requiring navigation side-effects', () => {
+    localStorage.setItem('mdd_jwt', 'test-jwt');
+    service.clearSession();
+    expect(service.token()).toBeNull();
+    expect(service.isLoggedIn()).toBe(false);
+  });
 });

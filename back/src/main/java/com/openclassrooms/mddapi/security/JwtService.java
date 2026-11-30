@@ -21,7 +21,12 @@ public class JwtService {
 
 	public JwtService(JwtProperties properties) {
 		this.properties = properties;
-		this.key = Keys.hmacShaKeyFor(properties.secret().getBytes(StandardCharsets.UTF_8));
+		byte[] secretBytes = properties.secret().getBytes(StandardCharsets.UTF_8);
+		if (secretBytes.length < 32) {
+			throw new IllegalStateException(
+					"app.jwt.secret doit faire au moins 32 octets (HS256). Surcharge via MDD_JWT_SECRET.");
+		}
+		this.key = Keys.hmacShaKeyFor(secretBytes);
 	}
 
 	/** Émet un JWT dont le subject est l’id utilisateur. */

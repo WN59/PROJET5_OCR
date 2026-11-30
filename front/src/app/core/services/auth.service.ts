@@ -53,10 +53,15 @@ export class AuthService {
       .pipe(tap((res) => this.persist(res)));
   }
 
-  logout(): void {
+  /** Efface le JWT et l’état utilisateur (sans navigation). */
+  clearSession(): void {
     localStorage.removeItem(TOKEN_KEY);
     this.tokenSignal.set(null);
     this.userSignal.set(null);
+  }
+
+  logout(): void {
+    this.clearSession();
     void this.router.navigateByUrl('/');
   }
 
