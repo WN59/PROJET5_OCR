@@ -115,7 +115,7 @@ public class GlobalExceptionHandler {
 	/** Filet de sécurité pour toute autre exception → 500. */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, WebRequest request) {
-		log.error("Erreur inattendue", ex);
+		log.error("Erreur inattendue: {} — {}", ex.getClass().getName(), ex.getMessage(), ex);
 		return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
 				"Une erreur interne est survenue.", request, null);
 	}
