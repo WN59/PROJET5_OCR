@@ -19,6 +19,11 @@
   </a>
 
   <nav class="mdd-header__nav" aria-label="Navigation principale">
+    @if (auth.isLoggedIn()) {
+      <button type="button" class="mdd-link--danger mdd-header__logout" (click)="logout()">
+        Se déconnecter
+      </button>
+    }
     <a
       routerLink="/feed"
       routerLinkActive="mdd-link--active"
@@ -65,19 +70,21 @@
     aria-label="Menu"
   >
     <nav class="mdd-header__drawer-nav" aria-label="Menu mobile">
+      @if (auth.isLoggedIn()) {
+        <button type="button" class="mdd-link--danger" (click)="logout()">Se déconnecter</button>
+      }
       <a routerLink="/feed" class="mdd-link" (click)="closeMenu()">Articles</a>
       <a routerLink="/topics" class="mdd-link" (click)="closeMenu()">Thèmes</a>
-      <a routerLink="/profile" class="mdd-header__drawer-profile" (click)="closeMenu()">
+      <a
+        routerLink="/profile"
+        class="mdd-header__drawer-profile"
+        (click)="closeMenu()"
+        aria-label="Mon profil"
+      >
         <span class="mdd-header__avatar" aria-hidden="true">
           <img src="/assets/icons/user.svg" width="24" height="28" alt="" />
         </span>
-        <span>Mon profil</span>
       </a>
-      @if (auth.isLoggedIn()) {
-        <button type="button" class="mdd-btn--danger-text" (click)="logout()">
-          Se déconnecter
-        </button>
-      }
     </nav>
   </div>
 }

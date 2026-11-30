@@ -13,10 +13,16 @@
 
 .mdd-card {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
   background: var(--mdd-card-bg);
   border-radius: var(--mdd-radius-sm);
   padding: var(--mdd-space-4) var(--mdd-space-5);
   color: var(--mdd-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .mdd-card__title {
@@ -29,7 +35,8 @@
 .mdd-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mdd-space-3);
+  justify-content: space-between;
+  gap: var(--mdd-space-2) var(--mdd-space-3);
   margin: 0 0 var(--mdd-space-3);
   color: var(--mdd-text-muted);
   font-size: var(--mdd-fs-xs);
@@ -96,13 +103,33 @@
   background: var(--mdd-surface-muted);
 }
 
-.mdd-btn--danger-text {
+.mdd-btn--danger-text,
+.mdd-link--danger {
+  display: inline;
+  border: none;
   background: transparent;
   color: var(--mdd-danger);
+  font-family: var(--mdd-font);
+  font-size: var(--mdd-fs-md);
   font-weight: var(--mdd-fw-regular);
-  text-decoration: underline;
+  line-height: var(--mdd-lh);
+  text-decoration: none;
   min-height: auto;
-  padding: var(--mdd-space-2) 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mdd-btn--danger-text:hover,
+.mdd-link--danger:hover,
+.mdd-btn--danger-text:focus-visible,
+.mdd-link--danger:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+.mdd-link--danger:focus-visible {
+  outline: 2px solid var(--mdd-danger);
+  outline-offset: 2px;
 }
 
 .mdd-field {
