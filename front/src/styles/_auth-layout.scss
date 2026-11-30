@@ -1,0 +1,112 @@
+/* Layout commun login / register (maquettes Figma) */
+
+.auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--mdd-surface);
+}
+
+.auth__top {
+  display: flex;
+  align-items: center;
+  height: var(--mdd-header-h-mobile);
+  padding: 0 var(--mdd-space-3);
+  border-bottom: 1px solid var(--mdd-header-border);
+  background: var(--mdd-surface);
+}
+
+.auth__brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.auth__logo {
+  width: 92px;
+  height: auto;
+  object-fit: contain;
+}
+
+.auth__main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--mdd-space-6) var(--mdd-space-4) var(--mdd-space-10);
+}
+
+.auth__back {
+  position: absolute;
+  left: var(--mdd-space-4);
+  top: var(--mdd-space-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  text-decoration: none;
+}
+
+.auth__back:focus-visible {
+  outline: 2px solid var(--mdd-primary);
+  outline-offset: 2px;
+}
+
+.auth__title {
+  margin: var(--mdd-space-8) 0 var(--mdd-space-6);
+  font-size: var(--mdd-fs-xl);
+  font-weight: var(--mdd-fw-bold);
+  text-align: center;
+  color: var(--mdd-text);
+}
+
+.auth__form {
+  width: min(100%, 250px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mdd-space-4);
+}
+
+.auth__submit {
+  align-self: center;
+  min-width: 139px;
+  margin-top: var(--mdd-space-2);
+}
+
+.auth__error {
+  margin: 0;
+  color: var(--mdd-danger);
+  font-size: var(--mdd-fs-xs);
+  text-align: center;
+}
+
+.auth__hint {
+  margin: 0;
+  color: var(--mdd-danger);
+  font-size: var(--mdd-fs-xs);
+}
+
+@media (min-width: 768px) {
+  .auth__top {
+    height: var(--mdd-header-h);
+    padding: 0 var(--mdd-space-5);
+  }
+
+  .auth__logo {
+    width: 140px;
+  }
+
+  .auth__main {
+    padding-top: var(--mdd-space-8);
+  }
+
+  .auth__back {
+    left: max(var(--mdd-space-8), calc(50% - 22rem));
+  }
+
+  .auth__form {
+    width: min(100%, 250px);
+  }
+}

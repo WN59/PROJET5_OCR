@@ -85,6 +85,17 @@
   background: color-mix(in srgb, var(--mdd-primary) 12%, transparent);
 }
 
+/* Contour noir / fond blanc — CTAs accueil (maquette) */
+.mdd-btn--outline {
+  background: var(--mdd-surface);
+  color: var(--mdd-text);
+  border: 1px solid var(--mdd-border);
+}
+
+.mdd-btn--outline:hover:not(:disabled) {
+  background: var(--mdd-surface-muted);
+}
+
 .mdd-btn--danger-text {
   background: transparent;
   color: var(--mdd-danger);
