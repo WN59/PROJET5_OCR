@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "MDD API — PROJET5_OCR",
-    "description": "Collection pour tester l’API MDD (auth JWT + thèmes + articles).\n\nOrdre conseillé :\n1. Auth → Login (alice)\n2. Topics → List / Subscribe\n3. Posts → List / Create / Get by id\n\nLe token JWT est enregistré automatiquement après Login ou Register.",
+    "description": "Collection pour tester l’API MDD (auth JWT + thèmes + articles + commentaires).\n\nOrdre conseillé :\n1. Auth → Login (alice)\n2. Topics → List / Subscribe\n3. Posts → List / Create / Get by id\n4. Comments → List / Create\n\nLe token JWT est enregistré automatiquement après Login ou Register.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -328,6 +328,61 @@
             "header": [],
             "url": "{{baseUrl}}/posts/{{postId}}",
             "description": "Détail d’un article. JWT requis."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "List comments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste commentaires OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/posts/{{postId}}/comments",
+            "description": "Commentaires d’un article. JWT requis."
+          }
+        },
+        {
+          "name": "Create comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Commentaire créé', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Très intéressant, merci !\"\n}"
+            },
+            "url": "{{baseUrl}}/posts/{{postId}}/comments",
+            "description": "Publie un commentaire. JWT requis."
           }
         }
       ]

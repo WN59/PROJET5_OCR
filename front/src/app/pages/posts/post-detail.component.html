@@ -15,5 +15,38 @@
       <h1>{{ p.title }}</h1>
       <div class="content">{{ p.content }}</div>
     </article>
+
+    <section class="comments" aria-labelledby="comments-title">
+      <h2 id="comments-title">Commentaires ({{ comments().length }})</h2>
+
+      @if (commentError(); as cErr) {
+        <p class="error" role="alert">{{ cErr }}</p>
+      }
+
+      @if (comments().length) {
+        <ul class="list">
+          @for (comment of comments(); track comment.id) {
+            <li>
+              <p class="meta">
+                {{ comment.authorUsername }} · {{ comment.createdAt | date: 'short' }}
+              </p>
+              <p class="comment-body">{{ comment.content }}</p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Aucun commentaire pour le moment.</p>
+      }
+
+      <form class="form" [formGroup]="form" (ngSubmit)="submitComment()">
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Votre commentaire</mat-label>
+          <textarea matInput rows="3" formControlName="content"></textarea>
+        </mat-form-field>
+        <button matButton="filled" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Envoi…' : 'Commenter' }}
+        </button>
+      </form>
+    </section>
   }
 </div>
