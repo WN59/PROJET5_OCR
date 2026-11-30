@@ -25,6 +25,17 @@ cd front && npm install && npm start   # :4200 (proxy /api → 8080)
 Seed : `alice` / `bob` — `Password1!`  
 Ordre : **Docker (MySQL) avant le back**.
 
+### Parcours UI actuel (5.1 + 5.2)
+
+1. http://localhost:4200 → **Se connecter** (`alice` / `Password1!`) ou **S’inscrire**
+2. **Thèmes** → s’abonner / se désabonner
+3. **Mon profil** → voir / retirer les abonnements
+
+### Postman
+
+Importer `postman/MDD_API.postman_collection.json` + `postman/Local.postman_environment.json`  
+(détails : [`postman/README.md`](postman/README.md)).
+
 ## Documentation
 
 | Fichier | Contenu |

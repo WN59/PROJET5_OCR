@@ -10,15 +10,27 @@
   <h1>MDD — Monde de Dév</h1>
   <p class="subtitle">Réseau social technique — MVP</p>
 
-  <nav class="auth-nav" aria-label="Authentification">
+  <nav class="auth-nav" aria-label="Navigation principale">
     @if (auth.isLoggedIn()) {
-      <a routerLink="/profile" matButton="filled">Mon profil</a>
-      <button matButton="tonal" type="button" (click)="auth.logout()">Se déconnecter</button>
+      <a routerLink="/topics" matButton="filled">Thèmes</a>
+      <a routerLink="/profile" matButton="tonal">Mon profil</a>
+      <button matButton="outlined" type="button" (click)="auth.logout()">Se déconnecter</button>
     } @else {
       <a routerLink="/login" matButton="filled">Se connecter</a>
       <a routerLink="/register" matButton="tonal">S’inscrire</a>
+      <a routerLink="/topics" matButton="outlined">Voir les thèmes</a>
     }
   </nav>
 
-  <a routerLink="/topics" matButton="outlined">Voir les thèmes</a>
+  <section class="howto" aria-labelledby="howto-title">
+    <h2 id="howto-title">Comment tester (5.1 + 5.2)</h2>
+    <ol>
+      <li>Inscris-toi <em>ou</em> connecte-toi avec le compte seed <code>alice</code> / <code>Password1!</code></li>
+      <li>Ouvre <strong>Thèmes</strong> → clique <strong>S’abonner</strong> / <strong>Se désabonner</strong></li>
+      <li>Va sur <strong>Mon profil</strong> pour voir tes abonnements (désabonnement possible aussi ici)</li>
+    </ol>
+    @if (!auth.isLoggedIn()) {
+      <p class="hint">Sans connexion, tu peux seulement lister les thèmes ; l’abonnement demande un compte.</p>
+    }
+  </section>
 </div>

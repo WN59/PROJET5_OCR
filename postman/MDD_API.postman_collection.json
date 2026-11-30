@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "MDD API — PROJET5_OCR",
+    "description": "Collection pour tester l’API MDD (auth JWT + thèmes / abonnements).\n\nOrdre conseillé :\n1. Auth → Login (alice)\n2. Auth → Me\n3. Topics → List topics\n4. Topics → Subscribe / Unsubscribe\n\nLe token JWT est enregistré automatiquement après Login ou Register.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "topicId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.token) {",
+                  "    pm.collectionVariables.set('jwt', body.token);",
+                  "    pm.environment.set('jwt', body.token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"charlie@example.com\",\n  \"username\": \"charlie\",\n  \"password\": \"Password1!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Inscription. Mot de passe : ≥8, majuscule, minuscule, chiffre, caractère spécial."
+          }
+        },
+        {
+          "name": "Login (alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('jwt', body.token);",
+                  "  pm.environment.set('jwt', body.token);",
+                  "  if (body.user && body.user.subscriptions && body.user.subscriptions[0]) {",
+                  "    pm.collectionVariables.set('topicId', String(body.user.subscriptions[0].id));",
+                  "    pm.environment.set('topicId', String(body.user.subscriptions[0].id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"alice\",\n  \"password\": \"Password1!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Connexion seed. `login` = username ou e-mail. Enregistre `jwt` automatiquement."
+          }
+        },
+        {
+          "name": "Login (bob)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('jwt', body.token);",
+                  "  pm.environment.set('jwt', body.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"bob\",\n  \"password\": \"Password1!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Me (profil)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profil OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Profil + abonnements. Nécessite JWT (Bearer collection)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Topics",
+      "item": [
+        {
+          "name": "List topics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Liste thèmes OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const topics = pm.response.json();",
+                  "  if (Array.isArray(topics) && topics.length) {",
+                  "    pm.collectionVariables.set('topicId', String(topics[0].id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/topics",
+            "description": "Liste publique des thèmes. Remplit `topicId` avec le 1er thème."
+          }
+        },
+        {
+          "name": "Subscribe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Abonnement créé ou déjà abonné géré', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": "{{baseUrl}}/topics/{{topicId}}/subscribe",
+            "description": "Abonne l’utilisateur connecté au thème `topicId`. JWT requis."
+          }
+        },
+        {
+          "name": "Unsubscribe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Désabonnement', function () {",
+                  "  pm.expect([204, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/topics/{{topicId}}/subscribe",
+            "description": "Désabonne l’utilisateur connecté. JWT requis."
+          }
+        }
+      ]
+    }
+  ]
+}
