@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -58,6 +59,16 @@ class PostControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].title").value("Hello"))
 				.andExpect(jsonPath("$[0].authorUsername").value("alice"));
+	}
+
+	@Test
+	void feed_returnsJsonArray() throws Exception {
+		when(postService.findFeed(nullable(Authentication.class), eq("desc")))
+				.thenReturn(List.of(samplePost()));
+
+		mockMvc.perform(get("/api/posts/feed"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].title").value("Hello"));
 	}
 
 	@Test

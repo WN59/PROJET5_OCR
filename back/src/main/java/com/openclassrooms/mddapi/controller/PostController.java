@@ -12,12 +12,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 /**
- * API REST des articles (posts).
+ * API REST des articles (posts) et du fil d’actualité.
  */
 @RestController
 @RequestMapping("/api/posts")
@@ -33,6 +34,19 @@ public class PostController {
 	@GetMapping
 	public ResponseEntity<List<PostDto>> listPosts() {
 		return ResponseEntity.ok(postService.findAll());
+	}
+
+	/**
+	 * Fil d’actualité de l’utilisateur connecté (thèmes abonnés).
+	 *
+	 * @param sort {@code desc} (défaut) ou {@code asc}
+	 */
+	@GetMapping("/feed")
+	public ResponseEntity<List<PostDto>> feed(
+			Authentication authentication,
+			@RequestParam(defaultValue = "desc") String sort
+	) {
+		return ResponseEntity.ok(postService.findFeed(authentication, sort));
 	}
 
 	/** Détail d’un article. */

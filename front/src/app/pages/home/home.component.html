@@ -12,7 +12,8 @@
 
   <nav class="auth-nav" aria-label="Navigation principale">
     @if (auth.isLoggedIn()) {
-      <a routerLink="/posts" matButton="filled">Articles</a>
+      <a routerLink="/feed" matButton="filled">Fil d’actualité</a>
+      <a routerLink="/posts" matButton="tonal">Articles</a>
       <a routerLink="/topics" matButton="tonal">Thèmes</a>
       <a routerLink="/profile" matButton="tonal">Mon profil</a>
       <button matButton="outlined" type="button" (click)="auth.logout()">Se déconnecter</button>
@@ -24,16 +25,16 @@
   </nav>
 
   <section class="howto" aria-labelledby="howto-title">
-    <h2 id="howto-title">Comment tester (5.1 → 5.4)</h2>
+    <h2 id="howto-title">Comment tester (5.1 → 5.5)</h2>
     <ol>
       <li>Connecte-toi avec <code>alice</code> / <code>Password1!</code></li>
       <li><strong>Thèmes</strong> → s’abonner / se désabonner</li>
-      <li><strong>Articles</strong> → lire / créer un article</li>
-      <li>Dans le détail d’un article → lire / publier un <strong>commentaire</strong></li>
+      <li><strong>Fil d’actualité</strong> → articles des thèmes suivis (tri récent / ancien)</li>
+      <li><strong>Articles</strong> → lire / créer un article + commentaires</li>
       <li><strong>Mon profil</strong> → voir tes abonnements</li>
     </ol>
     @if (!auth.isLoggedIn()) {
-      <p class="hint">Sans connexion : thèmes en lecture seule. Articles et abonnements demandent un compte.</p>
+      <p class="hint">Sans connexion : thèmes en lecture seule. Le reste demande un compte.</p>
     }
   </section>
 </div>

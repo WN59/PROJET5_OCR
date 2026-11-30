@@ -3,10 +3,12 @@ package com.openclassrooms.mddapi.service;
 import com.openclassrooms.mddapi.dto.CreatePostRequest;
 import com.openclassrooms.mddapi.dto.PostDto;
 import com.openclassrooms.mddapi.entity.Post;
+import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.Topic;
 import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.PostRepository;
+import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import org.slf4j.Logger;
@@ -16,9 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Création et consultation des articles.
+ * Création, consultation et fil d’actualité des articles.
  */
 @Service
 public class PostService {
@@ -28,15 +31,18 @@ public class PostService {
 	private final PostRepository postRepository;
 	private final TopicRepository topicRepository;
 	private final UserRepository userRepository;
+	private final SubscriptionRepository subscriptionRepository;
 
 	public PostService(
 			PostRepository postRepository,
 			TopicRepository topicRepository,
-			UserRepository userRepository
+			UserRepository userRepository,
+			SubscriptionRepository subscriptionRepository
 	) {
 		this.postRepository = postRepository;
 		this.topicRepository = topicRepository;
 		this.userRepository = userRepository;
+		this.subscriptionRepository = subscriptionRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -53,6 +59,34 @@ public class PostService {
 				.orElseThrow(() -> ResourceNotFoundException.of("Post", id));
 	}
 
+	/**
+	 * Fil d’actualité : articles des thèmes auxquels l’utilisateur est abonné.
+	 *
+	 * @param sort {@code asc} ou {@code desc} (défaut) sur {@code createdAt}
+	 */
+	@Transactional(readOnly = true)
+	public List<PostDto> findFeed(Authentication authentication, String sort) {
+		User user = requireManagedUser(authentication);
+		List<Long> topicIds = subscriptionRepository.findByUser(user).stream()
+				.map(Subscription::getTopic)
+				.map(Topic::getId)
+				.toList();
+
+		if (topicIds.isEmpty()) {
+			return List.of();
+		}
+
+		boolean ascending = sort != null && sort.trim().toLowerCase(Locale.ROOT).equals("asc");
+		List<Post> posts = ascending
+				? postRepository.findByTopicIdsOrderByCreatedAtAsc(topicIds)
+				: postRepository.findByTopicIdsOrderByCreatedAtDesc(topicIds);
+
+		log.debug("Feed — userId={}, topics={}, posts={}, sort={}",
+				user.getId(), topicIds.size(), posts.size(), ascending ? "asc" : "desc");
+
+		return posts.stream().map(PostDto::fromEntity).toList();
+	}
+
 	@Transactional
 	public PostDto create(CreatePostRequest request, Authentication authentication) {
 		User author = requireManagedUser(authentication);
@@ -66,7 +100,6 @@ public class PostService {
 				.author(author)
 				.build());
 
-		// Recharge avec JOIN FETCH pour un DTO complet (author/topic).
 		Post loaded = postRepository.findByIdWithDetails(post.getId())
 				.orElseThrow(() -> ResourceNotFoundException.of("Post", post.getId()));
 

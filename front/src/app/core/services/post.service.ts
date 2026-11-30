@@ -1,8 +1,10 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CreatePostPayload, Post } from '../models/post.model';
+
+export type FeedSort = 'asc' | 'desc';
 
 @Injectable({ providedIn: 'root' })
 export class PostService {
@@ -11,6 +13,12 @@ export class PostService {
 
   list(): Observable<Post[]> {
     return this.http.get<Post[]>(this.url);
+  }
+
+  /** Fil d’actualité : articles des thèmes abonnés. */
+  feed(sort: FeedSort = 'desc'): Observable<Post[]> {
+    const params = new HttpParams().set('sort', sort);
+    return this.http.get<Post[]>(`${this.url}/feed`, { params });
   }
 
   getById(id: number): Observable<Post> {

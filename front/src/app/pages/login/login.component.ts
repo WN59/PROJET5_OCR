@@ -49,7 +49,7 @@ export class LoginComponent {
       .subscribe({
         next: () => {
           this.loading.set(false);
-          void this.router.navigateByUrl('/profile');
+          void this.router.navigateByUrl('/feed');
         },
         error: (err: HttpErrorResponse) => {
           this.loading.set(false);

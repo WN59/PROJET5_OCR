@@ -25,12 +25,12 @@ cd front && npm install && npm start   # :4200 (proxy /api → 8080)
 Seed : `alice` / `bob` — `Password1!`  
 Ordre : **Docker (MySQL) avant le back**.
 
-### Parcours UI actuel (5.1 → 5.4)
+### Parcours UI actuel (5.1 → 5.5)
 
 1. http://localhost:4200 → **Se connecter** (`alice` / `Password1!`) ou **S’inscrire**
 2. **Thèmes** → s’abonner / se désabonner
-3. **Articles** → lire / créer un article
-4. Détail article → lire / publier un commentaire
+3. **Fil d’actualité** → articles des thèmes suivis (tri date)
+4. **Articles** → lire / créer un article + commentaires
 5. **Mon profil** → voir / retirer les abonnements
 
 ### Postman

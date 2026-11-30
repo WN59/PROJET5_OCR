@@ -26,6 +26,12 @@ export const routes: Routes = [
       import('./pages/topics/topics.component').then((m) => m.TopicsComponent),
   },
   {
+    path: 'feed',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/feed/feed.component').then((m) => m.FeedComponent),
+  },
+  {
     path: 'posts',
     canActivate: [authGuard],
     loadComponent: () =>

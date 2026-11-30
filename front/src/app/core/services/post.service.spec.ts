@@ -38,4 +38,26 @@ describe('PostService', () => {
       createdAt: '2026-01-01T00:00:00Z',
     });
   });
+
+  it('feed requests subscribed posts with sort', () => {
+    service.feed('asc').subscribe((posts) => {
+      expect(posts.length).toBe(1);
+    });
+
+    const req = http.expectOne(`${environment.apiUrl}/posts/feed?sort=asc`);
+    expect(req.request.method).toBe('GET');
+    req.flush([
+      {
+        id: 1,
+        title: 'T',
+        content: 'C',
+        topicId: 1,
+        topicName: 'Java',
+        authorId: 1,
+        authorUsername: 'alice',
+        createdAt: '2026-01-01T00:00:00Z',
+      },
+    ]);
+  });
 });
+

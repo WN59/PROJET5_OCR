@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "MDD API — PROJET5_OCR",
-    "description": "Collection pour tester l’API MDD (auth JWT + thèmes + articles + commentaires).\n\nOrdre conseillé :\n1. Auth → Login (alice)\n2. Topics → List / Subscribe\n3. Posts → List / Create / Get by id\n4. Comments → List / Create\n\nLe token JWT est enregistré automatiquement après Login ou Register.",
+    "description": "Collection pour tester l’API MDD (auth JWT + thèmes + articles + commentaires + feed).\n\nOrdre conseillé :\n1. Auth → Login (alice)\n2. Topics → List / Subscribe\n3. Posts → Feed / List / Create / Get by id\n4. Comments → List / Create\n\nLe token JWT est enregistré automatiquement après Login ou Register.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -246,6 +246,28 @@
     {
       "name": "Posts",
       "item": [
+        {
+          "name": "Feed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Feed OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/posts/feed?sort=desc",
+            "description": "Fil d’actualité (thèmes abonnés). JWT requis. sort=asc|desc."
+          }
+        },
         {
           "name": "List posts",
           "event": [
