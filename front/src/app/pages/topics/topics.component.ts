@@ -1,16 +1,25 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { HeaderComponent } from '../../core/layout/header/header.component';
 import { Topic } from '../../core/models/topic.model';
 import { AuthService } from '../../core/services/auth.service';
 import { TopicService } from '../../core/services/topic.service';
 
 @Component({
   selector: 'app-topics',
-  imports: [MatButtonModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HeaderComponent],
   templateUrl: './topics.component.html',
   styleUrl: './topics.component.scss',
 })
@@ -109,7 +118,7 @@ export class TopicsComponent implements OnInit {
           this.subscribedIds.set(new Set(profile.subscriptions.map((t) => t.id)));
         },
         error: () => {
-          /* session invalide gérée ailleurs ; on laisse la liste utilisable */
+          /* session invalide gérée ailleurs */
         },
       });
   }

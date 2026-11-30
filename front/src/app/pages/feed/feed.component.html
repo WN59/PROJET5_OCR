@@ -1,57 +1,51 @@
-<div class="page">
-  <header class="header">
-    <div>
-      <h1>Fil d’actualité</h1>
-      <p class="subtitle">Articles des thèmes auxquels tu es abonné·e.</p>
+<div class="app-shell">
+  <app-header />
+
+  <main class="app-shell__body">
+    <div class="app-toolbar">
+      <a routerLink="/posts/new" class="mdd-btn">Créer un article</a>
+      <button
+        type="button"
+        class="app-toolbar__sort"
+        (click)="toggleSort()"
+        [attr.aria-label]="
+          sort() === 'desc' ? 'Tri : plus récents. Cliquer pour plus anciens' : 'Tri : plus anciens. Cliquer pour plus récents'
+        "
+      >
+        Trier par
+        <span
+          class="app-toolbar__sort-arrow"
+          [class.is-asc]="sort() === 'asc'"
+          aria-hidden="true"
+          >↓</span
+        >
+      </button>
     </div>
-    <nav class="nav" aria-label="Navigation">
-      <a routerLink="/posts/new" matButton="filled">Nouvel article</a>
-      <a routerLink="/topics" matButton="tonal">Thèmes</a>
-      <a routerLink="/" matButton="tonal">Accueil</a>
-    </nav>
-  </header>
 
-  <div class="sort" role="group" aria-label="Tri par date">
-    <button
-      matButton="tonal"
-      type="button"
-      [disabled]="sort() === 'desc'"
-      (click)="setSort('desc')"
-    >
-      Plus récents
-    </button>
-    <button
-      matButton="tonal"
-      type="button"
-      [disabled]="sort() === 'asc'"
-      (click)="setSort('asc')"
-    >
-      Plus anciens
-    </button>
-  </div>
-
-  @if (loading()) {
-    <p>Chargement…</p>
-  } @else if (error(); as errMsg) {
-    <p class="error" role="alert">{{ errMsg }}</p>
-  } @else if (posts().length) {
-    <ul class="list">
-      @for (post of posts(); track post.id) {
-        <li>
-          <a [routerLink]="['/posts', post.id]" class="card-link">
-            <strong>{{ post.title }}</strong>
-            <span class="meta">
-              {{ post.topicName }} · {{ post.authorUsername }} ·
-              {{ post.createdAt | date: 'short' }}
-            </span>
-          </a>
-        </li>
-      }
-    </ul>
-  } @else {
-    <p class="muted">
-      Aucun article dans ton fil. Abonne-toi à des
-      <a routerLink="/topics">thèmes</a> pour voir du contenu ici.
-    </p>
-  }
+    @if (loading()) {
+      <p class="status">Chargement…</p>
+    } @else if (error(); as errMsg) {
+      <p class="error" role="alert">{{ errMsg }}</p>
+    } @else if (posts().length) {
+      <ul class="app-cards">
+        @for (post of posts(); track post.id) {
+          <li>
+            <a [routerLink]="['/posts', post.id]" class="mdd-card">
+              <h2 class="mdd-card__title">{{ post.title }}</h2>
+              <p class="mdd-card__meta">
+                <span>{{ post.createdAt | date: 'dd/MM/yyyy' }}</span>
+                <span>{{ post.authorUsername }}</span>
+              </p>
+              <p class="mdd-card__body">{{ post.content | slice: 0:160 }}{{ post.content.length > 160 ? '…' : '' }}</p>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="status">
+        Aucun article dans ton fil. Abonne-toi à des
+        <a routerLink="/topics" class="mdd-link mdd-link--active">thèmes</a>.
+      </p>
+    }
+  </main>
 </div>

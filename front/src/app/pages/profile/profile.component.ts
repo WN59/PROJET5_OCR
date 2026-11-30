@@ -1,8 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+import { HeaderComponent } from '../../core/layout/header/header.component';
 import { UserProfile } from '../../core/models/auth.model';
 import { Topic } from '../../core/models/topic.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -10,7 +17,8 @@ import { TopicService } from '../../core/services/topic.service';
 
 @Component({
   selector: 'app-profile',
-  imports: [MatButtonModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HeaderComponent, RouterLink],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
 })

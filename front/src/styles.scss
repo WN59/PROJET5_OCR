@@ -2,6 +2,7 @@
 @use './styles/theme-colors' as mdd-theme;
 @use './styles/tokens';
 @use './styles/utilities';
+@use './styles/app-shell';
 
 html {
   height: 100%;

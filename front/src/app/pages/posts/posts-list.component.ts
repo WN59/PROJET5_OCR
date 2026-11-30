@@ -1,16 +1,24 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, SlicePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+import { HeaderComponent } from '../../core/layout/header/header.component';
 import { Post } from '../../core/models/post.model';
 import { AuthService } from '../../core/services/auth.service';
 import { PostService } from '../../core/services/post.service';
 
 @Component({
   selector: 'app-posts-list',
-  imports: [MatButtonModule, RouterLink, DatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HeaderComponent, RouterLink, DatePipe, SlicePipe],
   templateUrl: './posts-list.component.html',
   styleUrl: './posts-list.component.scss',
 })

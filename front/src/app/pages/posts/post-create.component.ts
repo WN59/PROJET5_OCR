@@ -1,26 +1,24 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+import { HeaderComponent } from '../../core/layout/header/header.component';
 import { Topic } from '../../core/models/topic.model';
 import { PostService } from '../../core/services/post.service';
 import { TopicService } from '../../core/services/topic.service';
 
 @Component({
   selector: 'app-post-create',
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, HeaderComponent],
   templateUrl: './post-create.component.html',
   styleUrl: './post-create.component.scss',
 })
@@ -38,7 +36,7 @@ export class PostCreateComponent implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
-    topicId: [0 as number, [Validators.required, Validators.min(1)]],
+    topicId: ['', Validators.required],
     content: ['', Validators.required],
   });
 
@@ -51,7 +49,7 @@ export class PostCreateComponent implements OnInit {
           this.topics.set(topics);
           this.loadingTopics.set(false);
           if (topics.length) {
-            this.form.patchValue({ topicId: topics[0].id });
+            this.form.patchValue({ topicId: String(topics[0].id) });
           }
         },
         error: (err: HttpErrorResponse) => {
@@ -73,8 +71,13 @@ export class PostCreateComponent implements OnInit {
     this.submitting.set(true);
     this.error.set(null);
 
+    const raw = this.form.getRawValue();
     this.postsApi
-      .create(this.form.getRawValue())
+      .create({
+        title: raw.title,
+        content: raw.content,
+        topicId: Number(raw.topicId),
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (post) => {

@@ -1,12 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { HeaderComponent } from '../../core/layout/header/header.component';
 import { Comment } from '../../core/models/comment.model';
 import { Post } from '../../core/models/post.model';
 import { CommentService } from '../../core/services/comment.service';
@@ -14,14 +19,8 @@ import { PostService } from '../../core/services/post.service';
 
 @Component({
   selector: 'app-post-detail',
-  imports: [
-    MatButtonModule,
-    RouterLink,
-    DatePipe,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HeaderComponent, DatePipe, ReactiveFormsModule],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss',
 })

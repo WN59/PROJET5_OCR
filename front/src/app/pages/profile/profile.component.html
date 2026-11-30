@@ -1,46 +1,72 @@
-<div class="page">
-  <h1>Mon profil</h1>
+<div class="app-shell">
+  <app-header />
 
-  @if (loading()) {
-    <p>Chargement…</p>
-  } @else if (error(); as errMsg) {
-    <p class="error" role="alert">{{ errMsg }}</p>
-  } @else if (profile(); as p) {
-    <section class="card">
-      <p><strong>Nom d’utilisateur :</strong> {{ p.username }}</p>
-      <p><strong>E-mail :</strong> {{ p.email }}</p>
-    </section>
+  <main class="app-shell__body profile">
+    @if (loading()) {
+      <p class="status">Chargement…</p>
+    } @else if (error(); as errMsg) {
+      <p class="error" role="alert">{{ errMsg }}</p>
+    } @else if (profile(); as p) {
+      <section class="profile__identity" aria-labelledby="profile-title">
+        <h1 id="profile-title" class="visually-hidden">Mon profil</h1>
 
-    <section class="card">
-      <h2>Abonnements</h2>
-      @if (actionError(); as actErr) {
-        <p class="error" role="alert">{{ actErr }}</p>
-      }
-      @if (p.subscriptions.length) {
-        <ul class="subs">
-          @for (topic of p.subscriptions; track topic.id) {
-            <li>
-              <span>{{ topic.name }}</span>
-              <button
-                matButton="tonal"
-                type="button"
-                [disabled]="busyId() === topic.id"
-                (click)="unsubscribe(topic)"
-              >
-                {{ busyId() === topic.id ? '…' : 'Se désabonner' }}
-              </button>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="muted">Aucun abonnement pour le moment.</p>
-      }
-      <a routerLink="/topics" class="topics-link">Voir tous les thèmes</a>
-    </section>
-  }
+        <div class="mdd-field">
+          <label class="mdd-field__label" for="profile-username">Nom d’utilisateur</label>
+          <input
+            id="profile-username"
+            class="mdd-input"
+            [value]="p.username"
+            readonly
+          />
+        </div>
 
-  <div class="actions">
-    <button matButton="filled" type="button" (click)="logout()">Se déconnecter</button>
-    <a routerLink="/">Accueil</a>
-  </div>
+        <div class="mdd-field">
+          <label class="mdd-field__label" for="profile-email">Adresse e-mail</label>
+          <input
+            id="profile-email"
+            class="mdd-input"
+            type="email"
+            [value]="p.email"
+            readonly
+          />
+        </div>
+
+        <button type="button" class="mdd-btn--danger-text profile__logout" (click)="logout()">
+          Se déconnecter
+        </button>
+      </section>
+
+      <section class="profile__subs" aria-labelledby="subs-title">
+        <h2 id="subs-title" class="profile__subs-title">Abonnements</h2>
+
+        @if (actionError(); as actErr) {
+          <p class="error" role="alert">{{ actErr }}</p>
+        }
+
+        @if (p.subscriptions.length) {
+          <ul class="app-cards app-cards--topics">
+            @for (topic of p.subscriptions; track topic.id) {
+              <li class="mdd-card">
+                <h3 class="mdd-card__title">{{ topic.name }}</h3>
+                <p class="mdd-card__body">{{ topic.description }}</p>
+                <button
+                  type="button"
+                  class="mdd-btn app-card-action"
+                  [disabled]="busyId() === topic.id"
+                  (click)="unsubscribe(topic)"
+                >
+                  {{ busyId() === topic.id ? '…' : 'Se désabonner' }}
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="status">
+            Aucun abonnement.
+            <a routerLink="/topics" class="mdd-link mdd-link--active">Voir les thèmes</a>
+          </p>
+        }
+      </section>
+    }
+  </main>
 </div>
