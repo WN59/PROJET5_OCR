@@ -1,52 +1,46 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
-import { HomeComponent } from './pages/home/home.component';
+import { authGuard } from './auth/auth-guard';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
+  {
+    path: '',
+    loadComponent: () => import('./home/home').then((m) => m.Home),
+  },
   {
     path: 'login',
-    loadComponent: () =>
-      import('./pages/login/login.component').then((m) => m.LoginComponent),
+    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
   },
   {
     path: 'register',
-    loadComponent: () =>
-      import('./pages/register/register.component').then((m) => m.RegisterComponent),
+    loadComponent: () => import('./auth/register/register').then((m) => m.Register),
   },
   {
     path: 'profile',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
+    loadComponent: () => import('./profile/profile').then((m) => m.Profile),
   },
   {
     path: 'topics',
-    loadComponent: () =>
-      import('./pages/topics/topics.component').then((m) => m.TopicsComponent),
+    loadComponent: () => import('./topics/topics').then((m) => m.Topics),
   },
   {
     path: 'feed',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/feed/feed.component').then((m) => m.FeedComponent),
+    loadComponent: () => import('./feed/feed').then((m) => m.Feed),
   },
   {
     path: 'posts',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/posts/posts-list.component').then((m) => m.PostsListComponent),
+    loadComponent: () => import('./posts/posts-list').then((m) => m.PostsList),
   },
   {
     path: 'posts/new',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/posts/post-create.component').then((m) => m.PostCreateComponent),
+    loadComponent: () => import('./posts/post-create').then((m) => m.PostCreate),
   },
   {
     path: 'posts/:id',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/posts/post-detail.component').then((m) => m.PostDetailComponent),
+    loadComponent: () => import('./posts/post-detail').then((m) => m.PostDetail),
   },
 ];
