@@ -1,0 +1,52 @@
+package com.openclassrooms.mddapi.controller;
+
+import com.openclassrooms.mddapi.dto.CreatePostRequest;
+import com.openclassrooms.mddapi.dto.PostDto;
+import com.openclassrooms.mddapi.service.PostService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * API REST des articles (posts).
+ */
+@RestController
+@RequestMapping("/api/posts")
+public class PostController {
+
+	private final PostService postService;
+
+	public PostController(PostService postService) {
+		this.postService = postService;
+	}
+
+	/** Liste tous les articles (du plus récent au plus ancien). */
+	@GetMapping
+	public ResponseEntity<List<PostDto>> listPosts() {
+		return ResponseEntity.ok(postService.findAll());
+	}
+
+	/** Détail d’un article. */
+	@GetMapping("/{id}")
+	public ResponseEntity<PostDto> getPost(@PathVariable Long id) {
+		return ResponseEntity.ok(postService.findById(id));
+	}
+
+	/** Création d’un article par l’utilisateur connecté. */
+	@PostMapping
+	public ResponseEntity<PostDto> createPost(
+			@Valid @RequestBody CreatePostRequest request,
+			Authentication authentication
+	) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(postService.create(request, authentication));
+	}
+}

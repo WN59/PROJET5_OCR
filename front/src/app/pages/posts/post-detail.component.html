@@ -1,0 +1,19 @@
+<div class="page">
+  <nav class="nav" aria-label="Navigation">
+    <a routerLink="/posts" matButton="tonal">← Articles</a>
+  </nav>
+
+  @if (loading()) {
+    <p>Chargement…</p>
+  } @else if (error(); as errMsg) {
+    <p class="error" role="alert">{{ errMsg }}</p>
+  } @else if (post(); as p) {
+    <article>
+      <p class="meta">
+        {{ p.topicName }} · {{ p.authorUsername }} · {{ p.createdAt | date: 'medium' }}
+      </p>
+      <h1>{{ p.title }}</h1>
+      <div class="content">{{ p.content }}</div>
+    </article>
+  }
+</div>

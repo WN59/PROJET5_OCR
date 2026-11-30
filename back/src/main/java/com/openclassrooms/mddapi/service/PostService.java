@@ -1,0 +1,83 @@
+package com.openclassrooms.mddapi.service;
+
+import com.openclassrooms.mddapi.dto.CreatePostRequest;
+import com.openclassrooms.mddapi.dto.PostDto;
+import com.openclassrooms.mddapi.entity.Post;
+import com.openclassrooms.mddapi.entity.Topic;
+import com.openclassrooms.mddapi.entity.User;
+import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
+import com.openclassrooms.mddapi.repository.PostRepository;
+import com.openclassrooms.mddapi.repository.TopicRepository;
+import com.openclassrooms.mddapi.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+/**
+ * Création et consultation des articles.
+ */
+@Service
+public class PostService {
+
+	private static final Logger log = LoggerFactory.getLogger(PostService.class);
+
+	private final PostRepository postRepository;
+	private final TopicRepository topicRepository;
+	private final UserRepository userRepository;
+
+	public PostService(
+			PostRepository postRepository,
+			TopicRepository topicRepository,
+			UserRepository userRepository
+	) {
+		this.postRepository = postRepository;
+		this.topicRepository = topicRepository;
+		this.userRepository = userRepository;
+	}
+
+	@Transactional(readOnly = true)
+	public List<PostDto> findAll() {
+		return postRepository.findAllWithDetails().stream()
+				.map(PostDto::fromEntity)
+				.toList();
+	}
+
+	@Transactional(readOnly = true)
+	public PostDto findById(Long id) {
+		return postRepository.findByIdWithDetails(id)
+				.map(PostDto::fromEntity)
+				.orElseThrow(() -> ResourceNotFoundException.of("Post", id));
+	}
+
+	@Transactional
+	public PostDto create(CreatePostRequest request, Authentication authentication) {
+		User author = requireManagedUser(authentication);
+		Topic topic = topicRepository.findById(request.getTopicId())
+				.orElseThrow(() -> ResourceNotFoundException.of("Topic", request.getTopicId()));
+
+		Post post = postRepository.save(Post.builder()
+				.title(request.getTitle().trim())
+				.content(request.getContent().trim())
+				.topic(topic)
+				.author(author)
+				.build());
+
+		// Recharge avec JOIN FETCH pour un DTO complet (author/topic).
+		Post loaded = postRepository.findByIdWithDetails(post.getId())
+				.orElseThrow(() -> ResourceNotFoundException.of("Post", post.getId()));
+
+		log.info("Article créé — postId={}, authorId={}, topicId={}",
+				loaded.getId(), author.getId(), topic.getId());
+		return PostDto.fromEntity(loaded);
+	}
+
+	private User requireManagedUser(Authentication authentication) {
+		User principal = AuthService.requireCurrentUser(authentication);
+		return userRepository.findById(principal.getId())
+				.orElseThrow(() -> ResourceNotFoundException.of("User", principal.getId()));
+	}
+}

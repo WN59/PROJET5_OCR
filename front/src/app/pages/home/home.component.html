@@ -12,7 +12,8 @@
 
   <nav class="auth-nav" aria-label="Navigation principale">
     @if (auth.isLoggedIn()) {
-      <a routerLink="/topics" matButton="filled">Thèmes</a>
+      <a routerLink="/posts" matButton="filled">Articles</a>
+      <a routerLink="/topics" matButton="tonal">Thèmes</a>
       <a routerLink="/profile" matButton="tonal">Mon profil</a>
       <button matButton="outlined" type="button" (click)="auth.logout()">Se déconnecter</button>
     } @else {
@@ -23,14 +24,15 @@
   </nav>
 
   <section class="howto" aria-labelledby="howto-title">
-    <h2 id="howto-title">Comment tester (5.1 + 5.2)</h2>
+    <h2 id="howto-title">Comment tester (5.1 → 5.3)</h2>
     <ol>
-      <li>Inscris-toi <em>ou</em> connecte-toi avec le compte seed <code>alice</code> / <code>Password1!</code></li>
-      <li>Ouvre <strong>Thèmes</strong> → clique <strong>S’abonner</strong> / <strong>Se désabonner</strong></li>
-      <li>Va sur <strong>Mon profil</strong> pour voir tes abonnements (désabonnement possible aussi ici)</li>
+      <li>Connecte-toi avec <code>alice</code> / <code>Password1!</code></li>
+      <li><strong>Thèmes</strong> → s’abonner / se désabonner</li>
+      <li><strong>Articles</strong> → lire un article, ou <strong>Nouvel article</strong> pour en créer un</li>
+      <li><strong>Mon profil</strong> → voir tes abonnements</li>
     </ol>
     @if (!auth.isLoggedIn()) {
-      <p class="hint">Sans connexion, tu peux seulement lister les thèmes ; l’abonnement demande un compte.</p>
+      <p class="hint">Sans connexion : thèmes en lecture seule. Articles et abonnements demandent un compte.</p>
     }
   </section>
 </div>
