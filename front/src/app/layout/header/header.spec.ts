@@ -29,4 +29,26 @@ describe('Header', () => {
     cmp.closeMenu();
     expect(cmp.menuOpen()).toBe(false);
   });
+  // Sous jsdom (largeur desktop), la media query masque le menu mobile : le navigateur ignore
+  // alors focus(). On vérifie donc l'élément sur lequel focus() est appelé.
+  it('focuses the first menu entry when opened and closes on Escape', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.mdd-header__menu-btn');
+
+    button.click();
+    await fixture.whenStable();
+
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-label')).toBe('Fermer le menu');
+    const firstEntry = fixture.nativeElement.querySelector('#mdd-mobile-menu a, #mdd-mobile-menu button');
+    expect(focus.mock.contexts.at(-1)).toBe(firstEntry);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('#mdd-mobile-menu')).toBeNull();
+    expect(focus.mock.contexts.at(-1)).toBe(button);
+    expect(button.getAttribute('aria-label')).toBe('Ouvrir le menu');
+    focus.mockRestore();
+  });
 });
