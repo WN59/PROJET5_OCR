@@ -20,34 +20,5 @@
     }
   </nav>
 
-  <button
-    matButton="outlined"
-    type="button"
-    (click)="start()"
-    [disabled]="loading()"
-  >
-    {{ loading() ? 'Chargement…' : 'Charger les thèmes' }}
-  </button>
-
-  @if (error(); as errMsg) {
-    <p class="error" role="alert">{{ errMsg }}</p>
-  }
-
-  @if (loaded() && !error()) {
-    <section class="topics">
-      <h2>Thèmes ({{ topics().length }})</h2>
-      @if (topics().length) {
-        <ul>
-          @for (topic of topics(); track topic.id) {
-            <li>
-              <strong>{{ topic.name }}</strong>
-              <span>{{ topic.description }}</span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p>Aucun thème en base.</p>
-      }
-    </section>
-  }
+  <a routerLink="/topics" matButton="outlined">Voir les thèmes</a>
 </div>

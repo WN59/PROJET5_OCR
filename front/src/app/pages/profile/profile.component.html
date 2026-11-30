@@ -13,15 +13,29 @@
 
     <section class="card">
       <h2>Abonnements</h2>
+      @if (actionError(); as actErr) {
+        <p class="error" role="alert">{{ actErr }}</p>
+      }
       @if (p.subscriptions.length) {
-        <ul>
+        <ul class="subs">
           @for (topic of p.subscriptions; track topic.id) {
-            <li>{{ topic.name }}</li>
+            <li>
+              <span>{{ topic.name }}</span>
+              <button
+                matButton="tonal"
+                type="button"
+                [disabled]="busyId() === topic.id"
+                (click)="unsubscribe(topic)"
+              >
+                {{ busyId() === topic.id ? '…' : 'Se désabonner' }}
+              </button>
+            </li>
           }
         </ul>
       } @else {
         <p class="muted">Aucun abonnement pour le moment.</p>
       }
+      <a routerLink="/topics" class="topics-link">Voir tous les thèmes</a>
     </section>
   }
 

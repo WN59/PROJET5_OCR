@@ -20,4 +20,9 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
   },
+  {
+    path: 'topics',
+    loadComponent: () =>
+      import('./pages/topics/topics.component').then((m) => m.TopicsComponent),
+  },
 ];

@@ -1,0 +1,52 @@
+<div class="page">
+  <h1>Thèmes</h1>
+  <p class="subtitle">Abonnez-vous aux sujets qui vous intéressent.</p>
+
+  <nav class="nav" aria-label="Navigation">
+    <a routerLink="/" matButton="tonal">Accueil</a>
+    @if (isLoggedIn()) {
+      <a routerLink="/profile" matButton="filled">Mon profil</a>
+    } @else {
+      <a routerLink="/login" matButton="filled">Se connecter</a>
+    }
+  </nav>
+
+  @if (loading()) {
+    <p>Chargement…</p>
+  } @else if (error(); as errMsg) {
+    <p class="error" role="alert">{{ errMsg }}</p>
+  } @else {
+    @if (actionError(); as actErr) {
+      <p class="error" role="alert">{{ actErr }}</p>
+    }
+
+    @if (topics().length) {
+      <ul class="list">
+        @for (topic of topics(); track topic.id) {
+          <li>
+            <div class="meta">
+              <strong>{{ topic.name }}</strong>
+              <span>{{ topic.description }}</span>
+            </div>
+            <button
+              matButton="filled"
+              type="button"
+              [disabled]="busyId() === topic.id"
+              (click)="toggle(topic)"
+            >
+              @if (busyId() === topic.id) {
+                …
+              } @else if (isSubscribed(topic.id)) {
+                Se désabonner
+              } @else {
+                S’abonner
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">Aucun thème en base.</p>
+    }
+  }
+</div>
