@@ -41,6 +41,18 @@ public class GlobalExceptionHandler {
 		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), request, null);
 	}
 
+	/** Auth échouée → 401. */
+	@ExceptionHandler(UnauthorizedException.class)
+	public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException ex, WebRequest request) {
+		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", ex.getMessage(), request, null);
+	}
+
+	/** Conflit métier (doublon e-mail / username) → 409. */
+	@ExceptionHandler(ConflictException.class)
+	public ResponseEntity<ErrorResponse> handleBusinessConflict(ConflictException ex, WebRequest request) {
+		return build(HttpStatus.CONFLICT, "CONFLICT", ex.getMessage(), request, null);
+	}
+
 	/** Échec {@code @Valid} sur le body → 400 + détail par champ. */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {

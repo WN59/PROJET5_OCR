@@ -8,10 +8,20 @@
     priority
   />
   <h1>MDD — Monde de Dév</h1>
-  <p class="subtitle">Feature/4 : chaîne front → API → MySQL (Angular 22)</p>
+  <p class="subtitle">Réseau social technique — MVP</p>
+
+  <nav class="auth-nav" aria-label="Authentification">
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/profile" matButton="filled">Mon profil</a>
+      <button matButton="tonal" type="button" (click)="auth.logout()">Se déconnecter</button>
+    } @else {
+      <a routerLink="/login" matButton="filled">Se connecter</a>
+      <a routerLink="/register" matButton="tonal">S’inscrire</a>
+    }
+  </nav>
 
   <button
-    matButton="filled"
+    matButton="outlined"
     type="button"
     (click)="start()"
     [disabled]="loading()"

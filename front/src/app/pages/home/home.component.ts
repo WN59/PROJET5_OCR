@@ -3,23 +3,24 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 import { Topic } from '../../core/models/topic.model';
+import { AuthService } from '../../core/services/auth.service';
 import { TopicService } from '../../core/services/topic.service';
 
 /**
- * Page d’accueil — charge les thèmes via l’API (Feature/4).
- * Patterns Angular 22 : standalone (défaut), inject(), signals, control flow.
+ * Page d’accueil (non connectée / connectée) — liens auth + démo thèmes.
  */
 @Component({
   selector: 'app-home',
-  standalone: true,
-  imports: [MatButtonModule, NgOptimizedImage],
+  imports: [MatButtonModule, NgOptimizedImage, RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
 export class HomeComponent {
   private readonly topicService = inject(TopicService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly auth = inject(AuthService);
 
   readonly topics = signal<Topic[]>([]);
   readonly loading = signal(false);
