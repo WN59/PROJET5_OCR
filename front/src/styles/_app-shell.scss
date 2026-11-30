@@ -12,13 +12,17 @@
   padding: var(--mdd-space-5) var(--mdd-space-4) var(--mdd-space-10);
 }
 
+/* Mobile (maquette) : bouton centré, tri en dessous à droite. En ligne à partir de 768 px. */
 .app-toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   gap: var(--mdd-space-3);
   margin-bottom: var(--mdd-space-5);
+}
+
+.app-toolbar__sort {
+  align-self: flex-end;
 }
 
 .app-toolbar__sort {
@@ -86,6 +90,34 @@
   align-self: center;
 }
 
+/* « Déjà abonné » : gris de la maquette, texte lisible (contraste 6,5:1) malgré l'état inactif. */
+.app-card-action--done:disabled {
+  background: var(--mdd-text-muted);
+  color: var(--mdd-on-primary);
+  opacity: 1;
+}
+
+/* En-tête de page avec flèche retour à gauche du titre (détail et création d'article). */
+.app-page-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
+  gap: var(--mdd-space-2);
+}
+
+.app-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.app-back:focus-visible {
+  outline: 2px solid var(--mdd-primary);
+  outline-offset: 2px;
+}
+
 .status {
   color: var(--mdd-text-muted);
 }
@@ -95,6 +127,15 @@
 }
 
 @media (min-width: 768px) {
+  .app-toolbar {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .app-toolbar__sort {
+    align-self: auto;
+  }
+
   .app-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

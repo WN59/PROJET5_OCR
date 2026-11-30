@@ -8,7 +8,12 @@
       <p class="error" role="alert">{{ errMsg }}</p>
     } @else if (post(); as p) {
       <article>
-        <h1 class="detail__title">{{ p.title }}</h1>
+        <div class="app-page-head">
+          <a routerLink="/feed" class="app-back" aria-label="Retour au fil d’actualité">
+          <img src="/assets/icons/arrow-back.svg" width="24" height="24" alt="" />
+        </a>
+          <h1 class="detail__title">{{ p.title }}</h1>
+        </div>
         <p class="mdd-card__meta detail__meta">
           <span>{{ p.createdAt | date: 'dd/MM/yyyy' }}</span>
           <span>{{ p.authorUsername }}</span>

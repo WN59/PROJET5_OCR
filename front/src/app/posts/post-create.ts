@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Header } from '../layout/header/header';
 import { TopicService } from '../topics/topic-service';
 import { Topic } from '../topics/topic';
@@ -19,7 +19,7 @@ import { apiErrorMessage } from '../shared/api-error';
 @Component({
   selector: 'app-post-create',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, Header],
+  imports: [ReactiveFormsModule, Header, RouterLink],
   templateUrl: './post-create.html',
   styleUrl: './post-create.scss',
 })

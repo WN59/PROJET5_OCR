@@ -20,6 +20,7 @@
               <button
                 type="button"
                 class="mdd-btn app-card-action"
+                [class.app-card-action--done]="isSubscribed(topic.id)"
                 [disabled]="busyId() === topic.id || isSubscribed(topic.id)"
                 (click)="subscribe(topic)"
               >
