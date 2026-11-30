@@ -23,3 +23,10 @@ export interface LoginPayload {
   login: string;
   password: string;
 }
+
+export interface UpdateProfilePayload {
+  email: string;
+  username: string;
+  /** Vide = ne pas changer le mot de passe. */
+  password?: string;
+}

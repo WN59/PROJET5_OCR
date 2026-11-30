@@ -158,6 +158,44 @@
             "url": "{{baseUrl}}/auth/me",
             "description": "Profil + abonnements. Nécessite JWT (Bearer collection)."
           }
+        },
+        {
+          "name": "Update profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profil mis à jour', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().token).to.be.a('string');",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.token) {",
+                  "    pm.collectionVariables.set('token', body.token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice@mdd.local\",\n  \"password\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Met à jour username/e-mail ; password vide = inchangé. Renvoie un JWT rafraîchi."
+          }
         }
       ]
     },

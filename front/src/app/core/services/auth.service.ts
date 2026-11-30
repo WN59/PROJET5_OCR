@@ -7,6 +7,7 @@ import {
   AuthResponse,
   LoginPayload,
   RegisterPayload,
+  UpdateProfilePayload,
   UserProfile,
 } from '../models/auth.model';
 
@@ -44,6 +45,12 @@ export class AuthService {
     return this.http.get<UserProfile>(`${this.baseUrl}/me`).pipe(
       tap((profile) => this.userSignal.set(profile)),
     );
+  }
+
+  updateProfile(payload: UpdateProfilePayload): Observable<AuthResponse> {
+    return this.http
+      .put<AuthResponse>(`${this.baseUrl}/me`, payload)
+      .pipe(tap((res) => this.persist(res)));
   }
 
   logout(): void {

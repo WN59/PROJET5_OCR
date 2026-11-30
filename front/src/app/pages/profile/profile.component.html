@@ -8,33 +8,61 @@
       <p class="error" role="alert">{{ errMsg }}</p>
     } @else if (profile(); as p) {
       <section class="profile__identity" aria-labelledby="profile-title">
-        <h1 id="profile-title" class="visually-hidden">Mon profil</h1>
+        <h1 id="profile-title" class="profile__title">Profil utilisateur</h1>
 
-        <div class="mdd-field">
-          <label class="mdd-field__label" for="profile-username">Nom d’utilisateur</label>
-          <input
-            id="profile-username"
-            class="mdd-input"
-            [value]="p.username"
-            readonly
-          />
-        </div>
+        <form class="profile__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="mdd-field">
+            <label class="mdd-field__label" for="profile-username">Nom d’utilisateur</label>
+            <input
+              id="profile-username"
+              class="mdd-input"
+              formControlName="username"
+              autocomplete="username"
+            />
+          </div>
 
-        <div class="mdd-field">
-          <label class="mdd-field__label" for="profile-email">Adresse e-mail</label>
-          <input
-            id="profile-email"
-            class="mdd-input"
-            type="email"
-            [value]="p.email"
-            readonly
-          />
-        </div>
+          <div class="mdd-field">
+            <label class="mdd-field__label" for="profile-email">Adresse e-mail</label>
+            <input
+              id="profile-email"
+              class="mdd-input"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+            />
+          </div>
 
-        <button type="button" class="mdd-btn--danger-text profile__logout" (click)="logout()">
-          Se déconnecter
-        </button>
+          <div class="mdd-field">
+            <label class="mdd-field__label" for="profile-password">Mot de passe</label>
+            <input
+              id="profile-password"
+              class="mdd-input"
+              type="password"
+              formControlName="password"
+              autocomplete="new-password"
+              placeholder="Laisser vide pour ne pas changer"
+            />
+            @if (form.controls.password.touched && form.controls.password.hasError('pattern')) {
+              <p class="error" role="alert">
+                8+ caractères, majuscule, minuscule, chiffre et caractère spécial.
+              </p>
+            }
+          </div>
+
+          @if (saveError(); as saveErr) {
+            <p class="error" role="alert">{{ saveErr }}</p>
+          }
+          @if (saveSuccess()) {
+            <p class="profile__success" role="status">Profil enregistré.</p>
+          }
+
+          <button class="mdd-btn profile__save" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement…' : 'Sauvegarder' }}
+          </button>
+        </form>
       </section>
+
+      <hr class="profile__divider" />
 
       <section class="profile__subs" aria-labelledby="subs-title">
         <h2 id="subs-title" class="profile__subs-title">Abonnements</h2>
