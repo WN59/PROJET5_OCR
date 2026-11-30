@@ -16,6 +16,11 @@ import lombok.Setter;
 @NoArgsConstructor
 public class RegisterRequest {
 
+	/** Règle ORION : ≥ 8 caractères, au moins un chiffre, une minuscule, une majuscule et un caractère spécial. */
+	public static final String PASSWORD_REGEX = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$";
+	public static final String PASSWORD_MESSAGE =
+			"Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
+
 	@NotBlank(message = "L'e-mail est obligatoire.")
 	@Email(message = "L'e-mail n'est pas valide.")
 	@Size(max = 255)
@@ -26,9 +31,6 @@ public class RegisterRequest {
 	private String username;
 
 	@NotBlank(message = "Le mot de passe est obligatoire.")
-	@Pattern(
-			regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$",
-			message = "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial."
-	)
+	@Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE)
 	private String password;
 }

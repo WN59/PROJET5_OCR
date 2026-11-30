@@ -31,10 +31,6 @@ public class AuthService {
 
 	private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
-	private static final java.util.regex.Pattern PASSWORD_PATTERN = java.util.regex.Pattern.compile(
-			"^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$"
-	);
-
 	private final UserRepository userRepository;
 	private final SubscriptionRepository subscriptionRepository;
 	private final PasswordEncoder passwordEncoder;
@@ -120,11 +116,7 @@ public class AuthService {
 		user.setUsername(username);
 
 		String password = request.getPassword();
-		if (password != null && !password.isBlank()) {
-			if (!PASSWORD_PATTERN.matcher(password).matches()) {
-				throw new IllegalArgumentException(
-						"Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.");
-			}
+		if (password != null && !password.isEmpty()) {
 			user.setPasswordHash(passwordEncoder.encode(password));
 		}
 

@@ -158,4 +158,28 @@ class AuthControllerTest {
 				.andExpect(jsonPath("$.token").value("new-jwt"))
 				.andExpect(jsonPath("$.user.username").value("alice2"));
 	}
+	@Test
+	void updateProfile_withWeakPassword_returnsValidationError() throws Exception {
+		String body = """
+				{"email":"alice@mdd.local","username":"alice","password":"weak"}
+				""";
+
+		mockMvc.perform(put("/api/auth/me")
+						.with(user("alice"))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.errors[0].field").value("password"));
+	}
+
+	@Test
+	void login_withMalformedJson_returnsGenericBadRequest() throws Exception {
+		mockMvc.perform(post("/api/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{not json"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+				.andExpect(jsonPath("$.message").value("Requête incorrecte."));
+	}
 }
