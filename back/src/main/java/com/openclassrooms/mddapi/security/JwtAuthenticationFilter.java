@@ -16,10 +16,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Filtre exécuté une fois par requête : lit l’en-tête {@code Authorization: Bearer <jwt>} et,
- * si le jeton est valide, authentifie l’utilisateur dans le {@code SecurityContext}.
+ * Filtre exécuté une fois par requête : lit l'en-tête {@code Authorization: Bearer <jwt>} et,
+ * si le jeton est valide, authentifie l'utilisateur dans le {@code SecurityContext}.
  * Sans jeton valide, la requête continue en anonyme : les règles de {@link SecurityConfig}
- * décident ensuite de l’accès (401 sur les routes protégées).
+ * décident ensuite de l'accès (401 sur les routes protégées).
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -34,7 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 	}
 
 	/**
-	 * Authentifie la requête si elle porte un JWT valide d’un compte existant, puis passe au filtre suivant.
+	 * Authentifie la requête si elle porte un JWT valide d'un compte existant, puis passe au filtre suivant.
 	 */
 	@Override
 	protected void doFilterInternal(

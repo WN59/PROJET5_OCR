@@ -91,7 +91,7 @@ describe('AuthService', () => {
   });
 });
 
-describe('AuthService — persistance de la connexion', () => {
+describe('AuthService : persistance de la connexion', () => {
   function create(storedToken: string | null) {
     localStorage.clear();
     if (storedToken) {

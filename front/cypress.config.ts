@@ -11,8 +11,8 @@ export default defineConfig({
   reporter: 'cypress-mochawesome-reporter',
   reporterOptions: {
     reportDir: 'cypress/reports/html',
-    reportTitle: 'MDD — tests de bout en bout (Cypress)',
-    reportPageTitle: 'MDD — rapport des tests e2e',
+    reportTitle: 'MDD : tests de bout en bout (Cypress)',
+    reportPageTitle: 'MDD : rapport des tests e2e',
     charts: true,
     embeddedScreenshots: true,
     inlineAssets: true,

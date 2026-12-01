@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Abonnement / désabonnement d’un utilisateur à un thème.
+ * Abonnement / désabonnement d'un utilisateur à un thème.
  */
 @Service
 public class SubscriptionService {
@@ -39,13 +39,13 @@ public class SubscriptionService {
 	}
 
 	/**
-	 * Abonne l’utilisateur connecté à un thème.
+	 * Abonne l'utilisateur connecté à un thème.
 	 *
 	 * @param topicId identifiant du thème
-	 * @param authentication authentification de l’utilisateur
+	 * @param authentication authentification de l'utilisateur
 	 * @return le thème suivi
-	 * @throws ResourceNotFoundException si le thème n’existe pas
-	 * @throws ConflictException si l’utilisateur est déjà abonné
+	 * @throws ResourceNotFoundException si le thème n'existe pas
+	 * @throws ConflictException si l'utilisateur est déjà abonné
 	 */
 	@Transactional
 	public TopicDto subscribe(Long topicId, Authentication authentication) {
@@ -62,16 +62,16 @@ public class SubscriptionService {
 				.topic(topic)
 				.build());
 
-		log.info("Abonnement OK — userId={}, topicId={}", user.getId(), topicId);
+		log.info("Abonnement OK - userId={}, topicId={}", user.getId(), topicId);
 		return TopicDto.fromEntity(topic);
 	}
 
 	/**
-	 * Désabonne l’utilisateur connecté d’un thème.
+	 * Désabonne l'utilisateur connecté d'un thème.
 	 *
 	 * @param topicId identifiant du thème
-	 * @param authentication authentification de l’utilisateur
-	 * @throws ResourceNotFoundException si le thème n’existe pas ou si l’utilisateur n’y est pas abonné
+	 * @param authentication authentification de l'utilisateur
+	 * @throws ResourceNotFoundException si le thème n'existe pas ou si l'utilisateur n'y est pas abonné
 	 */
 	@Transactional
 	public void unsubscribe(Long topicId, Authentication authentication) {
@@ -84,10 +84,10 @@ public class SubscriptionService {
 						"Abonnement introuvable pour ce thème (id=" + topicId + ")."));
 
 		subscriptionRepository.delete(subscription);
-		log.info("Désabonnement OK — userId={}, topicId={}", user.getId(), topicId);
+		log.info("Désabonnement OK - userId={}, topicId={}", user.getId(), topicId);
 	}
 
-	/** Recharge l’utilisateur connecté depuis la base pour l’utiliser dans la transaction courante. */
+	/** Recharge l'utilisateur connecté depuis la base pour l'utiliser dans la transaction courante. */
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())

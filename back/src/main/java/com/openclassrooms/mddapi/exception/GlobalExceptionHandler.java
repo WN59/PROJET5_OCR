@@ -40,7 +40,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex, WebRequest request) {
@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException ex, WebRequest request) {
@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(ConflictException.class)
 	public ResponseEntity<ErrorResponse> handleBusinessConflict(ConflictException ex, WebRequest request) {
@@ -76,7 +76,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {
@@ -92,7 +92,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(ConstraintViolationException.class)
 	public ResponseEntity<ErrorResponse> handleConstraint(ConstraintViolationException ex, WebRequest request) {
@@ -112,7 +112,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler({
 			MissingServletRequestParameterException.class,
@@ -129,7 +129,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ErrorResponse> handleMethodNotAllowed(
@@ -143,7 +143,7 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException ex, WebRequest request) {
@@ -153,11 +153,11 @@ public class GlobalExceptionHandler {
 	}
 
 	/**
-	 * MySQL injoignable ou erreur d’accès données → 503.
+	 * MySQL injoignable ou erreur d'accès données → 503.
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(DataAccessException.class)
 	public ResponseEntity<ErrorResponse> handleDataAccess(DataAccessException ex, WebRequest request) {
@@ -171,11 +171,11 @@ public class GlobalExceptionHandler {
 	 *
 	 * @param ex exception interceptée
 	 * @param request requête en cours (pour le chemin renvoyé)
-	 * @return la réponse d’erreur JSON
+	 * @return la réponse d'erreur JSON
 	 */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, WebRequest request) {
-		log.error("Erreur inattendue: {} — {}", ex.getClass().getName(), ex.getMessage(), ex);
+		log.error("Erreur inattendue: {} - {}", ex.getClass().getName(), ex.getMessage(), ex);
 		return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
 				"Une erreur interne est survenue.", request, null);
 	}
@@ -188,7 +188,7 @@ public class GlobalExceptionHandler {
 				.build();
 	}
 
-	/** Construit la réponse d’erreur homogène (horodatage, statut, code, message, chemin, détails). */
+	/** Construit la réponse d'erreur homogène (horodatage, statut, code, message, chemin, détails). */
 	private ResponseEntity<ErrorResponse> build(
 			HttpStatus status,
 			String code,

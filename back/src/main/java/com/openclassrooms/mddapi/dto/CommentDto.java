@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * Représentation API d’un commentaire.
+ * Représentation API d'un commentaire.
  */
 @Getter
 @NoArgsConstructor

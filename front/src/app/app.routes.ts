@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './auth/auth-guard';
 
 /**
- * Routes de l’application. Chaque écran est chargé à la demande (`loadComponent`) ;
+ * Routes de l'application. Chaque écran est chargé à la demande (`loadComponent`) ;
  * `authGuard` protège les pages réservées aux utilisateurs connectés.
  */
 export const routes: Routes = [

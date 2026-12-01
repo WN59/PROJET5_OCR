@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Endpoints d’authentification et de profil ({@code /api/auth}).
+ * Endpoints d'authentification et de profil ({@code /api/auth}).
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -34,9 +34,9 @@ public class AuthController {
 	/**
 	 * Inscription.
 	 *
-	 * @param request e-mail, nom d’utilisateur et mot de passe
+	 * @param request e-mail, nom d'utilisateur et mot de passe
 	 * @return {@code 201} avec le JWT et le profil ; {@code 400} si les données sont invalides ;
-	 *         {@code 409} si l’e-mail ou le nom est déjà utilisé
+	 *         {@code 409} si l'e-mail ou le nom est déjà utilisé
 	 */
 	@PostMapping("/register")
 	public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -44,7 +44,7 @@ public class AuthController {
 	}
 
 	/**
-	 * Connexion par e-mail ou nom d’utilisateur.
+	 * Connexion par e-mail ou nom d'utilisateur.
 	 *
 	 * @param request identifiant et mot de passe
 	 * @return {@code 200} avec le JWT et le profil ; {@code 401} si les identifiants sont incorrects
@@ -55,7 +55,7 @@ public class AuthController {
 	}
 
 	/**
-	 * Profil de l’utilisateur connecté, avec ses abonnements.
+	 * Profil de l'utilisateur connecté, avec ses abonnements.
 	 *
 	 * @param authentication utilisateur authentifié par le JWT
 	 * @return {@code 200} avec le profil
@@ -71,7 +71,7 @@ public class AuthController {
 	 * @param authentication utilisateur authentifié par le JWT
 	 * @param request nouvelles valeurs
 	 * @return {@code 200} avec un JWT rafraîchi ; {@code 400} si les données sont invalides ;
-	 *         {@code 409} si l’e-mail ou le nom est pris par un autre compte
+	 *         {@code 409} si l'e-mail ou le nom est pris par un autre compte
 	 */
 	@PutMapping("/me")
 	public ResponseEntity<AuthResponse> updateProfile(

@@ -7,9 +7,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * Représentation API d’un thème (ce que le front consomme).
+ * Représentation API d'un thème (ce que le front consomme).
  * <p>
- * On n’expose pas l’entité JPA {@link Topic} telle quelle
+ * On n'expose pas l'entité JPA {@link Topic} telle quelle
  * (meilleure isolation, évolution du modèle sans casser le contrat JSON).
  * </p>
  */

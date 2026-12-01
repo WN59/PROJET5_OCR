@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * API REST des articles (posts) et du fil d’actualité.
+ * API REST des articles (posts) et du fil d'actualité.
  */
 @RestController
 @RequestMapping("/api/posts")
@@ -42,10 +42,10 @@ public class PostController {
 	}
 
 	/**
-	 * Fil d’actualité de l’utilisateur connecté (thèmes abonnés).
+	 * Fil d'actualité de l'utilisateur connecté (thèmes abonnés).
 	 *
 	 * @param authentication utilisateur authentifié par le JWT
-	 * @param sort {@code desc} (défaut, plus récent d’abord) ou {@code asc}
+	 * @param sort {@code desc} (défaut, plus récent d'abord) ou {@code asc}
 	 * @return {@code 200} avec les articles des thèmes suivis
 	 */
 	@GetMapping("/feed")
@@ -57,10 +57,10 @@ public class PostController {
 	}
 
 	/**
-	 * Détail d’un article.
+	 * Détail d'un article.
 	 *
-	 * @param id identifiant de l’article
-	 * @return {@code 200} avec l’article ; {@code 404} s’il n’existe pas
+	 * @param id identifiant de l'article
+	 * @return {@code 200} avec l'article ; {@code 404} s'il n'existe pas
 	 */
 	@GetMapping("/{id}")
 	public ResponseEntity<PostDto> getPost(@PathVariable Long id) {
@@ -68,12 +68,12 @@ public class PostController {
 	}
 
 	/**
-	 * Création d’un article par l’utilisateur connecté ; auteur et date sont fixés par le serveur.
+	 * Création d'un article par l'utilisateur connecté ; auteur et date sont fixés par le serveur.
 	 *
 	 * @param request thème, titre et contenu
 	 * @param authentication auteur authentifié par le JWT
-	 * @return {@code 201} avec l’article ; {@code 400} si les données sont invalides ;
-	 *         {@code 404} si le thème n’existe pas
+	 * @return {@code 201} avec l'article ; {@code 400} si les données sont invalides ;
+	 *         {@code 404} si le thème n'existe pas
 	 */
 	@PostMapping
 	public ResponseEntity<PostDto> createPost(

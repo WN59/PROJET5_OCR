@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Création, consultation et fil d’actualité des articles.
+ * Création, consultation et fil d'actualité des articles.
  */
 @Service
 public class PostService {
@@ -49,7 +49,7 @@ public class PostService {
 	/**
 	 * Liste tous les articles, du plus récent au plus ancien, avec leur auteur et leur thème.
 	 *
-	 * @return les articles (liste vide s’il n’y en a aucun)
+	 * @return les articles (liste vide s'il n'y en a aucun)
 	 */
 	@Transactional(readOnly = true)
 	public List<PostDto> findAll() {
@@ -61,9 +61,9 @@ public class PostService {
 	/**
 	 * Renvoie un article avec son auteur et son thème.
 	 *
-	 * @param id identifiant de l’article
-	 * @return l’article
-	 * @throws ResourceNotFoundException si l’article n’existe pas
+	 * @param id identifiant de l'article
+	 * @return l'article
+	 * @throws ResourceNotFoundException si l'article n'existe pas
 	 */
 	@Transactional(readOnly = true)
 	public PostDto findById(Long id) {
@@ -73,10 +73,10 @@ public class PostService {
 	}
 
 	/**
-	 * Fil d’actualité : articles des thèmes auxquels l’utilisateur est abonné.
+	 * Fil d'actualité : articles des thèmes auxquels l'utilisateur est abonné.
 	 *
-	 * @param authentication authentification de l’utilisateur connecté
-	 * @param sort {@code asc} (plus ancien d’abord) ou {@code desc} (défaut, plus récent d’abord) ;
+	 * @param authentication authentification de l'utilisateur connecté
+	 * @param sort {@code asc} (plus ancien d'abord) ou {@code desc} (défaut, plus récent d'abord) ;
 	 *             toute autre valeur vaut {@code desc}
 	 * @return les articles des thèmes suivis ; liste vide sans abonnement
 	 */
@@ -97,19 +97,19 @@ public class PostService {
 				? postRepository.findByTopicIdsOrderByCreatedAtAsc(topicIds)
 				: postRepository.findByTopicIdsOrderByCreatedAtDesc(topicIds);
 
-		log.debug("Feed — userId={}, topics={}, posts={}, sort={}",
+		log.debug("Feed - userId={}, topics={}, posts={}, sort={}",
 				user.getId(), topicIds.size(), posts.size(), ascending ? "asc" : "desc");
 
 		return posts.stream().map(PostDto::fromEntity).toList();
 	}
 
 	/**
-	 * Publie un article. L’auteur (utilisateur connecté) et la date sont fixés par le serveur.
+	 * Publie un article. L'auteur (utilisateur connecté) et la date sont fixés par le serveur.
 	 *
 	 * @param request thème, titre et contenu (titre et contenu sont nettoyés des espaces)
-	 * @param authentication authentification de l’auteur
-	 * @return l’article créé
-	 * @throws ResourceNotFoundException si le thème n’existe pas
+	 * @param authentication authentification de l'auteur
+	 * @return l'article créé
+	 * @throws ResourceNotFoundException si le thème n'existe pas
 	 */
 	@Transactional
 	public PostDto create(CreatePostRequest request, Authentication authentication) {
@@ -127,12 +127,12 @@ public class PostService {
 		Post loaded = postRepository.findByIdWithDetails(post.getId())
 				.orElseThrow(() -> ResourceNotFoundException.of("Post", post.getId()));
 
-		log.info("Article créé — postId={}, authorId={}, topicId={}",
+		log.info("Article créé - postId={}, authorId={}, topicId={}",
 				loaded.getId(), author.getId(), topic.getId());
 		return PostDto.fromEntity(loaded);
 	}
 
-	/** Recharge l’utilisateur connecté depuis la base pour l’utiliser dans la transaction courante. */
+	/** Recharge l'utilisateur connecté depuis la base pour l'utiliser dans la transaction courante. */
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())

@@ -47,7 +47,7 @@ describe('Topics', () => {
     expect(java.textContent?.trim()).toBe('Déjà abonné');
     expect(java.disabled).toBe(true);
     expect(java.classList).toContain('app-card-action--done');
-    expect(angular.textContent?.trim()).toBe('S’abonner');
+    expect(angular.textContent?.trim()).toBe("S'abonner");
     expect(angular.classList).not.toContain('app-card-action--done');
     expect(angular.disabled).toBe(false);
   });

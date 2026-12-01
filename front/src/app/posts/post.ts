@@ -1,4 +1,4 @@
-/** Article tel que renvoyé par l’API (auteur et thème dénormalisés pour l’affichage). */
+/** Article tel que renvoyé par l'API (auteur et thème dénormalisés pour l'affichage). */
 export interface Post {
   id: number;
   title: string;
@@ -10,7 +10,7 @@ export interface Post {
   createdAt: string;
 }
 
-/** Données de création d’un article ; auteur et date sont fixés par le serveur. */
+/** Données de création d'un article ; auteur et date sont fixés par le serveur. */
 export interface CreatePostPayload {
   title: string;
   content: string;

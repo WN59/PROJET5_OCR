@@ -6,7 +6,7 @@ package com.openclassrooms.mddapi.exception;
 public class UnauthorizedException extends RuntimeException {
 
 	/**
-	 * Crée l’exception avec le message affiché à l’utilisateur.
+	 * Crée l'exception avec le message affiché à l'utilisateur.
 	 *
 	 * @param message message renvoyé tel quel dans la réponse JSON
 	 */

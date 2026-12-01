@@ -31,6 +31,6 @@ Première version livrée du MVP MDD pour ORION.
 | 5 | Fonctionnalités principales (authentification, profil, abonnements, fil, articles, commentaires) | #12 |
 | 6 | Mise en forme graphique, sécurité, conformité Figma et accessibilité | #14, #15, #16 |
 | 7 | Tests, revue technique et documentation | #18 |
-| 8 | Nettoyage, audit Lighthouse, préparation de la release | — |
+| 8 | Nettoyage, audit Lighthouse, préparation de la release | #20 |
 
 [1.0.0]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.0.0

@@ -75,14 +75,14 @@ describe('Profile', () => {
 
   it('shows the API error when saving fails', async () => {
     auth.updateProfile.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 409, error: { message: 'Ce nom d’utilisateur est déjà utilisé.' } })),
+      throwError(() => new HttpErrorResponse({ status: 409, error: { message: "Ce nom d'utilisateur est déjà utilisé." } })),
     );
     const fixture = await render();
 
     submitForm(fixture.nativeElement);
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.textContent).toContain('Ce nom d’utilisateur est déjà utilisé.');
+    expect(fixture.nativeElement.textContent).toContain("Ce nom d'utilisateur est déjà utilisé.");
   });
 
   it('unsubscribes from a topic and removes it from the list', async () => {

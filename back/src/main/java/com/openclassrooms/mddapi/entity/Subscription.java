@@ -20,7 +20,7 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
 
 /**
- * Abonnement d’un utilisateur à un thème (table {@code subscriptions}).
+ * Abonnement d'un utilisateur à un thème (table {@code subscriptions}).
  * Contrainte unique {@code (user_id, topic_id)} : pas de double abonnement.
  */
 @Entity

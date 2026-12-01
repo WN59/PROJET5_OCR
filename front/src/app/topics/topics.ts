@@ -16,7 +16,7 @@ import { TopicService } from './topic-service';
 import { apiErrorMessage } from '../shared/api-error';
 
 /**
- * Liste de tous les thèmes avec le bouton d’abonnement ; une fois abonné, le bouton
+ * Liste de tous les thèmes avec le bouton d'abonnement ; une fois abonné, le bouton
  * devient inactif et affiche « Déjà abonné ».
  */
 @Component({
@@ -39,7 +39,7 @@ export class Topics implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
 
-  /** Charge les thèmes et, si l’utilisateur est connecté, ses abonnements. */
+  /** Charge les thèmes et, si l'utilisateur est connecté, ses abonnements. */
   ngOnInit(): void {
     this.loadTopics();
     if (this.auth.isLoggedIn()) {
@@ -49,14 +49,14 @@ export class Topics implements OnInit {
 
   /**
    * @param topicId identifiant du thème
-   * @returns `true` si l’utilisateur suit déjà ce thème
+   * @returns `true` si l'utilisateur suit déjà ce thème
    */
   protected isSubscribed(topicId: number): boolean {
     return this.subscribedIds().has(topicId);
   }
 
   /**
-   * Spec ORION : s’abonner depuis la page Thèmes ; une fois abonné, le bouton devient
+   * Spec ORION : s'abonner depuis la page Thèmes ; une fois abonné, le bouton devient
    * inactif (« Déjà abonné »). Le désabonnement se fait uniquement depuis le profil.
    */
   protected subscribe(topic: Topic): void {
@@ -108,7 +108,7 @@ export class Topics implements OnInit {
       });
   }
 
-  /** Relit les abonnements depuis le profil pour afficher l’état des boutons. */
+  /** Relit les abonnements depuis le profil pour afficher l'état des boutons. */
   private refreshSubscriptions(): void {
     this.auth
       .me()

@@ -56,7 +56,7 @@ export class Profile implements OnInit {
     this.loadProfile();
   }
 
-  /** Enregistre le profil ; un mot de passe vide conserve l’ancien. */
+  /** Enregistre le profil ; un mot de passe vide conserve l'ancien. */
   protected save(): void {
     if (this.form.invalid || this.saving()) {
       this.form.markAllAsTouched();
@@ -92,7 +92,7 @@ export class Profile implements OnInit {
   }
 
   /**
-   * Désabonne l’utilisateur du thème et le retire de la liste.
+   * Désabonne l'utilisateur du thème et le retire de la liste.
    * @param topic thème à ne plus suivre
    */
   protected unsubscribe(topic: Topic): void {

@@ -1,6 +1,6 @@
 <div class="auth">
   <header class="auth__top">
-    <a routerLink="/" class="auth__brand" aria-label="Retour à l’accueil">
+    <a routerLink="/" class="auth__brand" aria-label="Retour à l'accueil">
       <img
         ngSrc="/assets/logo_p6.png"
         width="140"
@@ -21,7 +21,7 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="auth__form" novalidate>
       <div class="mdd-field">
-        <label class="mdd-field__label" for="register-username">Nom d’utilisateur</label>
+        <label class="mdd-field__label" for="register-username">Nom d'utilisateur</label>
         <input
           id="register-username"
           class="mdd-input"
@@ -70,7 +70,7 @@
       }
 
       <button class="mdd-btn auth__submit" type="submit" [disabled]="loading()">
-        {{ loading() ? 'Inscription…' : 'S’inscrire' }}
+        {{ loading() ? 'Inscription…' : "S'inscrire" }}
       </button>
     </form>
   </main>

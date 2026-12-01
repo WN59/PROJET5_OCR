@@ -10,12 +10,12 @@
 
   <nav class="home__actions" aria-label="Accès compte">
     @if (auth.isLoggedIn()) {
-      <a routerLink="/feed" class="mdd-btn home__cta home__cta--primary">Fil d’actualité</a>
+      <a routerLink="/feed" class="mdd-btn home__cta home__cta--primary">Fil d'actualité</a>
       <a routerLink="/topics" class="mdd-btn mdd-btn--outline home__cta">Thèmes</a>
       <a routerLink="/profile" class="mdd-btn mdd-btn--outline home__cta">Mon profil</a>
     } @else {
       <a routerLink="/login" class="mdd-btn mdd-btn--outline home__cta">Se connecter</a>
-      <a routerLink="/register" class="mdd-btn mdd-btn--outline home__cta">S’inscrire</a>
+      <a routerLink="/register" class="mdd-btn mdd-btn--outline home__cta">S'inscrire</a>
     }
   </nav>
 </div>

@@ -11,7 +11,7 @@ import { PostService } from './post-service';
 const POST = {
   id: 7,
   title: 'Démarrer avec Spring Boot',
-  content: 'Contenu de l’article',
+  content: "Contenu de l'article",
   topicId: 1,
   topicName: 'Java',
   authorId: 1,

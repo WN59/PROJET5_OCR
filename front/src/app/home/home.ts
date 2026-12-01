@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth-service';
 
 /**
- * Accueil MDD — logo + accès connexion / inscription (maquette Figma).
+ * Accueil MDD : logo + accès connexion / inscription (maquette Figma).
  */
 @Component({
   selector: 'app-home',

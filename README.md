@@ -1,4 +1,4 @@
-# MDD — Monde de Dév
+# MDD : Monde de Dév
 
 Réseau social pour développeurs : on s'abonne à des thèmes de programmation, on lit un fil d'actualité des articles de ces thèmes, on publie des articles et on les commente.
 
@@ -51,11 +51,11 @@ cp .env.example .env
 # 2. Base de données (à lancer avant le back)
 docker compose up -d
 
-# 3. API — http://localhost:8080
+# 3. API : http://localhost:8080
 cd back
 ./mvnw spring-boot:run        # Windows : mvnw.cmd spring-boot:run
 
-# 4. Front — http://localhost:4200
+# 4. Front : http://localhost:4200
 cd front
 npm install
 npm start                     # proxy /api → http://localhost:8080
@@ -105,7 +105,7 @@ Base : `http://localhost:8080/api`. Corps et réponses en JSON. Routes marquées
 |---------|-------|-------|---------------------|---------|---------|
 | POST | `/auth/register` | public | `{ email, username, password }` | **201** `AuthResponse` | 400 validation ; 409 e-mail ou nom déjà utilisé |
 | POST | `/auth/login` | public | `{ login, password }` (`login` = e-mail **ou** nom d'utilisateur) | **200** `AuthResponse` | 400 ; 401 « Identifiants invalides. » |
-| GET | `/auth/me` | connecté | — | **200** `UserProfile` | 401 |
+| GET | `/auth/me` | connecté | - | **200** `UserProfile` | 401 |
 | PUT | `/auth/me` | connecté | `{ email, username, password }` (`password` vide = inchangé) | **200** `AuthResponse` (nouveau jeton) | 400 ; 401 ; 409 |
 
 - `AuthResponse` : `{ token, type: "Bearer", user: UserProfile }`
@@ -116,9 +116,9 @@ Base : `http://localhost:8080/api`. Corps et réponses en JSON. Routes marquées
 
 | Méthode | Route | Accès | Corps | Réponse | Erreurs |
 |---------|-------|-------|-------|---------|---------|
-| GET | `/topics` | public | — | **200** `Topic[]` | — |
-| POST | `/topics/{topicId}/subscribe` | connecté | — | **201** `Topic` | 404 thème inconnu ; 409 déjà abonné |
-| DELETE | `/topics/{topicId}/subscribe` | connecté | — | **204** | 404 thème inconnu ou pas abonné |
+| GET | `/topics` | public | - | **200** `Topic[]` | - |
+| POST | `/topics/{topicId}/subscribe` | connecté | - | **201** `Topic` | 404 thème inconnu ; 409 déjà abonné |
+| DELETE | `/topics/{topicId}/subscribe` | connecté | - | **204** | 404 thème inconnu ou pas abonné |
 
 - `Topic` : `{ id, name, description }`
 
@@ -126,9 +126,9 @@ Base : `http://localhost:8080/api`. Corps et réponses en JSON. Routes marquées
 
 | Méthode | Route | Accès | Corps | Réponse | Erreurs |
 |---------|-------|-------|-------|---------|---------|
-| GET | `/posts/feed?sort=desc` | connecté | — | **200** `Post[]` des thèmes suivis ; `sort=desc` (défaut, plus récent d'abord) ou `asc` | 401 |
-| GET | `/posts` | connecté | — | **200** tous les `Post[]`, plus récent d'abord | 401 |
-| GET | `/posts/{id}` | connecté | — | **200** `Post` | 404 |
+| GET | `/posts/feed?sort=desc` | connecté | - | **200** `Post[]` des thèmes suivis ; `sort=desc` (défaut, plus récent d'abord) ou `asc` | 401 |
+| GET | `/posts` | connecté | - | **200** tous les `Post[]`, plus récent d'abord | 401 |
+| GET | `/posts/{id}` | connecté | - | **200** `Post` | 404 |
 | POST | `/posts` | connecté | `{ topicId, title, content }` (titre ≤ 200 caractères) | **201** `Post` | 400 ; 404 thème inconnu |
 
 - `Post` : `{ id, title, content, topicId, topicName, authorId, authorUsername, createdAt }` ; auteur et date sont fixés par le serveur.
@@ -137,7 +137,7 @@ Base : `http://localhost:8080/api`. Corps et réponses en JSON. Routes marquées
 
 | Méthode | Route | Accès | Corps | Réponse | Erreurs |
 |---------|-------|-------|-------|---------|---------|
-| GET | `/posts/{postId}/comments` | connecté | — | **200** `Comment[]`, du plus ancien au plus récent | 404 article inconnu |
+| GET | `/posts/{postId}/comments` | connecté | - | **200** `Comment[]`, du plus ancien au plus récent | 404 article inconnu |
 | POST | `/posts/{postId}/comments` | connecté | `{ content }` | **201** `Comment` | 400 ; 404 article inconnu |
 
 - `Comment` : `{ id, content, postId, authorId, authorUsername, createdAt }` ; pas de réponse à un commentaire (non récursif).

@@ -19,7 +19,7 @@ const VIEWPORTS = [
   { label: 'mobile', width: 375, height: 812 },
 ] as const;
 
-describe('Captures de l’interface', () => {
+describe("Captures de l'interface", () => {
   for (const viewport of VIEWPORTS) {
     for (const screen of SCREENS) {
       it(`${screen.name} (${viewport.label})`, () => {

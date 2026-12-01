@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Charge les utilisateurs pour Spring Security. Le filtre JWT utilise {@link #loadUserById(Long)},
- * car le sujet du jeton est l’identifiant de l’utilisateur (stable si le nom change).
+ * car le sujet du jeton est l'identifiant de l'utilisateur (stable si le nom change).
  */
 @Service
 public class MddUserDetailsService implements UserDetailsService {
@@ -23,8 +23,8 @@ public class MddUserDetailsService implements UserDetailsService {
 	/**
 	 * Charge un utilisateur par son nom (contrat {@link UserDetailsService}).
 	 *
-	 * @param username nom d’utilisateur
-	 * @return l’utilisateur adapté pour Spring Security
+	 * @param username nom d'utilisateur
+	 * @return l'utilisateur adapté pour Spring Security
 	 * @throws UsernameNotFoundException si aucun compte ne porte ce nom
 	 */
 	@Override
@@ -37,9 +37,9 @@ public class MddUserDetailsService implements UserDetailsService {
 	/**
 	 * Charge un utilisateur par son identifiant (sujet du JWT).
 	 *
-	 * @param id identifiant de l’utilisateur
-	 * @return l’utilisateur adapté pour Spring Security
-	 * @throws UsernameNotFoundException si le compte n’existe plus
+	 * @param id identifiant de l'utilisateur
+	 * @return l'utilisateur adapté pour Spring Security
+	 * @throws UsernameNotFoundException si le compte n'existe plus
 	 */
 	public UserDetails loadUserById(Long id) {
 		return userRepository.findById(id)

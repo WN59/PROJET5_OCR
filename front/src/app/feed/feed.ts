@@ -16,7 +16,7 @@ import { FeedSort, PostService } from '../posts/post-service';
 import { apiErrorMessage } from '../shared/api-error';
 
 /**
- * Fil d’actualité : articles des thèmes suivis, du plus récent au plus ancien par défaut.
+ * Fil d'actualité : articles des thèmes suivis, du plus récent au plus ancien par défaut.
  */
 @Component({
   selector: 'app-feed',
@@ -39,13 +39,13 @@ export class Feed implements OnInit {
     this.load();
   }
 
-  /** Inverse l’ordre chronologique et recharge le fil. */
+  /** Inverse l'ordre chronologique et recharge le fil. */
   protected toggleSort(): void {
     this.sort.update((s) => (s === 'desc' ? 'asc' : 'desc'));
     this.load();
   }
 
-  /** Demande le fil à l’API dans l’ordre choisi. */
+  /** Demande le fil à l'API dans l'ordre choisi. */
   private load(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -61,7 +61,7 @@ export class Feed implements OnInit {
         error: (err: HttpErrorResponse) => {
           this.loading.set(false);
           this.error.set(
-            apiErrorMessage(err, 'Impossible de charger le fil d’actualité.'),
+            apiErrorMessage(err, "Impossible de charger le fil d'actualité."),
           );
         },
       });
