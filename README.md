@@ -6,6 +6,8 @@ Projet 5 du parcours *Développeur Full-Stack Java et Angular* d'OpenClassrooms,
 
 **Stack** : Angular 22 · Spring Boot 4.2 (Java 21) · MySQL 8.4 · JWT · Docker Compose
 
+![CI](https://github.com/WN59/PROJET5_OCR/actions/workflows/ci.yml/badge.svg)
+
 ## Fonctionnalités
 
 | Domaine | Ce que l'utilisateur peut faire |
@@ -84,6 +86,7 @@ docker compose up -d
 | Variable | Rôle | Valeur par défaut (dev) |
 |----------|------|-------------------------|
 | `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` | Base Docker | `mdd` / `mdd` / `mdd_secret` / `root_secret` |
+| `MYSQL_PORT`, `PHPMYADMIN_PORT` | Ports exposés par Docker | `3306` / `8081` |
 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Connexion de l'API | MySQL local |
 | `MDD_JWT_SECRET` | Clé de signature JWT (≥ 32 octets) | valeur de dev, **à changer hors local** |
 | `MDD_JWT_EXPIRATION_MS` | Durée de vie du jeton | 86 400 000 (24 h) |
@@ -92,36 +95,100 @@ docker compose up -d
 
 ## API
 
-| Méthode | Route | Accès | Rôle |
-|---------|-------|-------|------|
-| POST | `/api/auth/register` | public | Inscription → 201 + JWT |
-| POST | `/api/auth/login` | public | Connexion (e-mail ou nom d'utilisateur) → JWT |
-| GET / PUT | `/api/auth/me` | connecté | Profil avec abonnements / mise à jour (JWT renouvelé) |
-| GET | `/api/topics` | public | Liste des thèmes |
-| POST / DELETE | `/api/topics/{id}/subscribe` | connecté | S'abonner (201) / se désabonner (204) |
-| GET | `/api/posts/feed?sort=desc\|asc` | connecté | Fil d'actualité |
-| GET / POST | `/api/posts` | connecté | Tous les articles / créer un article |
-| GET | `/api/posts/{id}` | connecté | Détail d'un article |
-| GET / POST | `/api/posts/{id}/comments` | connecté | Commentaires d'un article / commenter |
+Base : `http://localhost:8080/api`. Corps et réponses en JSON. Routes marquées « connecté » : en-tête `Authorization: Bearer <jwt>` obligatoire, sinon **401**.
+
+### Authentification et profil (`/api/auth`)
+
+| Méthode | Route | Accès | Corps de la requête | Réponse | Erreurs |
+|---------|-------|-------|---------------------|---------|---------|
+| POST | `/auth/register` | public | `{ email, username, password }` | **201** `AuthResponse` | 400 validation ; 409 e-mail ou nom déjà utilisé |
+| POST | `/auth/login` | public | `{ login, password }` (`login` = e-mail **ou** nom d'utilisateur) | **200** `AuthResponse` | 400 ; 401 « Identifiants invalides. » |
+| GET | `/auth/me` | connecté | — | **200** `UserProfile` | 401 |
+| PUT | `/auth/me` | connecté | `{ email, username, password }` (`password` vide = inchangé) | **200** `AuthResponse` (nouveau jeton) | 400 ; 401 ; 409 |
+
+- `AuthResponse` : `{ token, type: "Bearer", user: UserProfile }`
+- `UserProfile` : `{ id, email, username, subscriptions: Topic[] }` (jamais de mot de passe)
+- Validation : e-mail valide ; nom d'utilisateur de 3 à 100 caractères ; mot de passe conforme à la règle ci-dessus.
+
+### Thèmes et abonnements (`/api/topics`)
+
+| Méthode | Route | Accès | Corps | Réponse | Erreurs |
+|---------|-------|-------|-------|---------|---------|
+| GET | `/topics` | public | — | **200** `Topic[]` | — |
+| POST | `/topics/{topicId}/subscribe` | connecté | — | **201** `Topic` | 404 thème inconnu ; 409 déjà abonné |
+| DELETE | `/topics/{topicId}/subscribe` | connecté | — | **204** | 404 thème inconnu ou pas abonné |
+
+- `Topic` : `{ id, name, description }`
+
+### Articles et fil d'actualité (`/api/posts`)
+
+| Méthode | Route | Accès | Corps | Réponse | Erreurs |
+|---------|-------|-------|-------|---------|---------|
+| GET | `/posts/feed?sort=desc` | connecté | — | **200** `Post[]` des thèmes suivis ; `sort=desc` (défaut, plus récent d'abord) ou `asc` | 401 |
+| GET | `/posts` | connecté | — | **200** tous les `Post[]`, plus récent d'abord | 401 |
+| GET | `/posts/{id}` | connecté | — | **200** `Post` | 404 |
+| POST | `/posts` | connecté | `{ topicId, title, content }` (titre ≤ 200 caractères) | **201** `Post` | 400 ; 404 thème inconnu |
+
+- `Post` : `{ id, title, content, topicId, topicName, authorId, authorUsername, createdAt }` ; auteur et date sont fixés par le serveur.
+
+### Commentaires (`/api/posts/{postId}/comments`)
+
+| Méthode | Route | Accès | Corps | Réponse | Erreurs |
+|---------|-------|-------|-------|---------|---------|
+| GET | `/posts/{postId}/comments` | connecté | — | **200** `Comment[]`, du plus ancien au plus récent | 404 article inconnu |
+| POST | `/posts/{postId}/comments` | connecté | `{ content }` | **201** `Comment` | 400 ; 404 article inconnu |
+
+- `Comment` : `{ id, content, postId, authorId, authorUsername, createdAt }` ; pas de réponse à un commentaire (non récursif).
+
+### Format des erreurs
+
+Toutes les erreurs ont la même forme, produite par un gestionnaire unique (`GlobalExceptionHandler`) ; les messages sont en français et ne contiennent aucun détail technique.
+
+```json
+{
+  "timestamp": "2026-12-01T09:30:00Z",
+  "status": 400,
+  "code": "VALIDATION_ERROR",
+  "message": "La requête contient des données invalides.",
+  "path": "/api/auth/register",
+  "errors": [{ "field": "password", "message": "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial." }]
+}
+```
+
+Codes : `VALIDATION_ERROR` et `BAD_REQUEST` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `CONFLICT` (409), `INTERNAL_ERROR` (500), `DB_ERROR` (503).
 
 Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/README.md) (la requête « Login » enregistre le JWT automatiquement).
 
 ## Tests
 
-```bash
-cd back && ./mvnw verify                  # JUnit 5 : tranches MockMvc, Data JPA (H2), filtre JWT, contexte
-cd front && npx ng test --watch=false     # Vitest : services HTTP, composants
-cd front && npx ng build                  # build de production
-```
+| Niveau | Outils | Commande | Résultat |
+|--------|--------|----------|----------|
+| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 75 tests, couverture 95 % des lignes |
+| Front : unitaires (services, composants, guard, intercepteur) | Jest + jest-preset-angular | `cd front && npm test` | 62 tests |
+| Front : couverture | Jest | `cd front && npm run test:coverage` | 94 % des lignes |
+| Parcours de bout en bout | Cypress | `cd front && npm run e2e` | 6 scénarios |
 
-Les tests back n'ont pas besoin de Docker : ils utilisent une base H2 en mode MySQL.
+- **Couverture** : un seuil de **70 %** est imposé côté back (JaCoCo, `./mvnw verify` échoue en dessous) et côté front (Jest, `npm run test:coverage` échoue en dessous).
+- **Rapports** (générés à chaque exécution, non versionnés ; ouvrir le fichier `index.html` dans un navigateur) :
+
+  | Rapport | Emplacement |
+  |---------|-------------|
+  | Couverture back (JaCoCo) | `back/target/site/jacoco/index.html` |
+  | Résultats des tests back (Surefire) | `back/target/surefire-reports/` |
+  | Couverture front (Jest) | `front/coverage/index.html` |
+  | Tests de bout en bout (Cypress, mochawesome) | `front/cypress/reports/html/index.html` |
+- **Back** : les tests n'ont pas besoin de Docker, ils utilisent une base H2 en mode MySQL.
+- **E2E** : l'application doit tourner (MySQL Docker, API sur `:8080`, front sur `:4200`) et Google Chrome doit être installé (`npm run e2e` lance Chrome en mode headless). Chaque scénario crée son propre utilisateur, les comptes de démonstration ne sont pas modifiés. `npm run e2e:open` ouvre l'interface interactive de Cypress.
+- **Captures d'écran** de l'interface (annexes du justificatif) : `cd front && npm run captures` (application démarrée, Chrome installé) ; images dans `front/cypress/screenshots/`.
+- **CI** : GitHub Actions (`.github/workflows/ci.yml`) lance le build et les tests back et front à chaque push sur `main` et à chaque pull request, et publie les rapports de couverture.
 
 ## Structure du dépôt
 
 ```text
 back/       API Spring Boot (Maven Wrapper)
-front/      Application Angular
-docs/       Spécifications ORION et justificatif des choix techniques
+front/      Application Angular (tests Jest dans src/, e2e Cypress dans cypress/)
+docs/       Spécifications ORION et justificatif des choix techniques (avec annexes)
+.github/    Intégration continue GitHub Actions
 postman/    Collection et environnement Postman
 docker-compose.yml   MySQL 8.4 + phpMyAdmin
 ```
