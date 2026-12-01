@@ -8,6 +8,8 @@ Projet 5 du parcours *Développeur Full-Stack Java et Angular* d'OpenClassrooms,
 
 ![CI](https://github.com/WN59/PROJET5_OCR/actions/workflows/ci.yml/badge.svg)
 
+Version **1.0.0** : voir le [CHANGELOG](CHANGELOG.md).
+
 ## Fonctionnalités
 
 | Domaine | Ce que l'utilisateur peut faire |
@@ -191,8 +193,9 @@ docs/       Spécifications ORION et justificatif des choix techniques (avec ann
 .github/    Intégration continue GitHub Actions
 postman/    Collection et environnement Postman
 docker-compose.yml   MySQL 8.4 + phpMyAdmin
+CHANGELOG.md         Historique des versions
 ```
 
 ## Workflow Git
 
-Une branche par étape du projet (`feature/N-description`), fusionnée dans `main` par pull request. Messages de commit au format [Conventional Commits](https://www.conventionalcommits.org/fr/) (`feat(scope): …`, `fix(ui): …`, `docs: …`).
+Une branche par étape du projet (`feature/N-description`), fusionnée dans `main` par pull request. Chaque version livrée a sa branche `release/x.y.z` et son tag `vx.y.z`. Messages de commit au format [Conventional Commits](https://www.conventionalcommits.org/fr/) (`feat(scope): …`, `fix(ui): …`, `docs: …`).
