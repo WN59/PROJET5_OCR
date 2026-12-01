@@ -1,15 +1,4 @@
-/* Utilitaires UI MDD — boutons, champs, cartes, pages */
-
-.mdd-page {
-  box-sizing: border-box;
-  width: min(100%, var(--mdd-page-max));
-  margin-inline: auto;
-  padding: var(--mdd-space-6) var(--mdd-space-4) var(--mdd-space-10);
-}
-
-.mdd-page--narrow {
-  width: min(100%, 28rem);
-}
+/* Utilitaires UI MDD — cartes, boutons, liens, champs de formulaire */
 
 .mdd-card {
   box-sizing: border-box;
@@ -82,16 +71,6 @@
   cursor: not-allowed;
 }
 
-.mdd-btn--ghost {
-  background: transparent;
-  color: var(--mdd-primary);
-  border: 1px solid var(--mdd-primary);
-}
-
-.mdd-btn--ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--mdd-primary) 12%, transparent);
-}
-
 /* Contour noir / fond blanc — CTAs accueil (maquette) */
 .mdd-btn--outline {
   background: var(--mdd-surface);
@@ -103,7 +82,6 @@
   background: var(--mdd-surface-muted);
 }
 
-.mdd-btn--danger-text,
 .mdd-link--danger {
   display: inline;
   border: none;
@@ -119,9 +97,7 @@
   cursor: pointer;
 }
 
-.mdd-btn--danger-text:hover,
 .mdd-link--danger:hover,
-.mdd-btn--danger-text:focus-visible,
 .mdd-link--danger:focus-visible {
   text-decoration: underline;
   outline: none;
@@ -184,18 +160,6 @@
 
 .mdd-link--active {
   color: var(--mdd-primary-active);
-}
-
-.mdd-grid-2 {
-  display: grid;
-  gap: var(--mdd-space-4);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 768px) {
-  .mdd-grid-2 {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 .visually-hidden {
