@@ -35,6 +35,18 @@ public class DataInitializer {
 	/** Mot de passe de démo pour tous les users seed : Password1! */
 	public static final String DEMO_PASSWORD = "Password1!";
 
+	/**
+	 * Insère au démarrage 4 utilisateurs, 6 thèmes, leurs abonnements, 10 articles et 10 commentaires,
+	 * uniquement si la table des utilisateurs est vide.
+	 *
+	 * @param userRepository utilisateurs
+	 * @param topicRepository thèmes
+	 * @param subscriptionRepository abonnements
+	 * @param postRepository articles
+	 * @param commentRepository commentaires
+	 * @param passwordEncoder hachage du mot de passe de démonstration
+	 * @return la tâche exécutée au démarrage
+	 */
 	@Bean
 	CommandLineRunner seedDatabase(
 			UserRepository userRepository,

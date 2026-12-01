@@ -21,6 +21,12 @@ public class CorsConfig {
 	@Value("${app.cors.allowed-origins:http://localhost:4200}")
 	private String allowedOrigins;
 
+	/**
+	 * Autorise les appels du front depuis les origines configurées (séparées par des virgules),
+	 * avec les méthodes HTTP utilisées par l’API.
+	 *
+	 * @return la configuration CORS appliquée à toutes les routes
+	 */
 	@Bean
 	CorsConfigurationSource corsConfigurationSource() {
 		List<String> origins = Arrays.stream(allowedOrigins.split(","))

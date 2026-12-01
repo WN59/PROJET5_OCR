@@ -11,6 +11,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
 import { AuthService } from '../../auth/auth-service';
 
+/**
+ * En-tête des pages connectées : navigation, déconnexion et menu latéral en mobile
+ * (accessible au clavier : focus à l’ouverture, Échap pour fermer).
+ */
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +37,7 @@ export class Header {
     });
   }
 
+  /** Ouvre ou ferme le menu mobile. */
   toggleMenu(): void {
     if (this.menuOpen()) {
       this.closeMenu();
@@ -41,6 +46,7 @@ export class Header {
     this.menuOpen.set(true);
   }
 
+  /** Ferme le menu mobile (après un clic sur un lien). */
   closeMenu(): void {
     this.menuOpen.set(false);
   }
@@ -54,6 +60,7 @@ export class Header {
     this.menuButton().nativeElement.focus();
   }
 
+  /** Ferme le menu et déconnecte l’utilisateur. */
   protected logout(): void {
     this.closeMenu();
     this.auth.logout();

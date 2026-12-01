@@ -15,7 +15,10 @@ import java.util.Optional;
 public interface TopicRepository extends JpaRepository<Topic, Long> {
 
 	/**
-	 * Recherche un thème par son nom unique (utile pour le seed / contrôles).
+	 * Recherche un thème par son nom unique.
+	 *
+	 * @param name nom du thème
+	 * @return le thème, ou vide
 	 */
 	Optional<Topic> findByName(String name);
 }

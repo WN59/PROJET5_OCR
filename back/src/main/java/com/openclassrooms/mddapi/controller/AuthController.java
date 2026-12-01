@@ -26,29 +26,53 @@ public class AuthController {
 
 	private final AuthService authService;
 
+	/** Injection des dépendances par constructeur. */
 	public AuthController(AuthService authService) {
 		this.authService = authService;
 	}
 
-	/** Inscription → 201 + JWT. */
+	/**
+	 * Inscription.
+	 *
+	 * @param request e-mail, nom d’utilisateur et mot de passe
+	 * @return {@code 201} avec le JWT et le profil ; {@code 400} si les données sont invalides ;
+	 *         {@code 409} si l’e-mail ou le nom est déjà utilisé
+	 */
 	@PostMapping("/register")
 	public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
 	}
 
-	/** Connexion (e-mail ou username) → 200 + JWT. */
+	/**
+	 * Connexion par e-mail ou nom d’utilisateur.
+	 *
+	 * @param request identifiant et mot de passe
+	 * @return {@code 200} avec le JWT et le profil ; {@code 401} si les identifiants sont incorrects
+	 */
 	@PostMapping("/login")
 	public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
 		return ResponseEntity.ok(authService.login(request));
 	}
 
-	/** Profil de l’utilisateur connecté. */
+	/**
+	 * Profil de l’utilisateur connecté, avec ses abonnements.
+	 *
+	 * @param authentication utilisateur authentifié par le JWT
+	 * @return {@code 200} avec le profil
+	 */
 	@GetMapping("/me")
 	public ResponseEntity<UserProfileDto> me(Authentication authentication) {
 		return ResponseEntity.ok(authService.me(authentication));
 	}
 
-	/** Mise à jour profil (username, e-mail, mot de passe optionnel) → JWT rafraîchi. */
+	/**
+	 * Mise à jour du profil (nom, e-mail, mot de passe optionnel).
+	 *
+	 * @param authentication utilisateur authentifié par le JWT
+	 * @param request nouvelles valeurs
+	 * @return {@code 200} avec un JWT rafraîchi ; {@code 400} si les données sont invalides ;
+	 *         {@code 409} si l’e-mail ou le nom est pris par un autre compte
+	 */
 	@PutMapping("/me")
 	public ResponseEntity<AuthResponse> updateProfile(
 			Authentication authentication,

@@ -24,6 +24,12 @@ public class CommentDto {
 	private String authorUsername;
 	private Instant createdAt;
 
+	/**
+	 * Convertit une entité en DTO de sortie (auteur et article doivent être chargés).
+	 *
+	 * @param comment commentaire issu du repository
+	 * @return le DTO prêt à être sérialisé en JSON
+	 */
 	public static CommentDto fromEntity(Comment comment) {
 		return CommentDto.builder()
 				.id(comment.getId())

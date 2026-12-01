@@ -11,18 +11,18 @@ describe('Topics', () => {
     { id: 1, name: 'Java', description: 'JVM' },
     { id: 2, name: 'Angular', description: 'SPA' },
   ];
-  let topicService: { list: ReturnType<typeof vi.fn>; subscribe: ReturnType<typeof vi.fn> };
+  let topicService: { list: ReturnType<typeof jest.fn>; subscribe: ReturnType<typeof jest.fn> };
 
   beforeEach(async () => {
     topicService = {
-      list: vi.fn(() => of(topics)),
-      subscribe: vi.fn(() => of(topics[1])),
+      list: jest.fn(() => of(topics)),
+      subscribe: jest.fn(() => of(topics[1])),
     };
     const auth = {
       isLoggedIn: signal(true),
       user: signal(null),
-      me: vi.fn(() => of({ id: 1, email: 'a@mdd.local', username: 'alice', subscriptions: [topics[0]] })),
-      logout: vi.fn(),
+      me: jest.fn(() => of({ id: 1, email: 'a@mdd.local', username: 'alice', subscriptions: [topics[0]] })),
+      logout: jest.fn(),
     };
 
     await TestBed.configureTestingModule({

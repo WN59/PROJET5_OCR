@@ -16,6 +16,9 @@ import { Post } from './post';
 import { PostService } from './post-service';
 import { apiErrorMessage } from '../shared/api-error';
 
+/**
+ * Liste de tous les articles, tous thèmes confondus (découverte de thèmes non suivis).
+ */
 @Component({
   selector: 'app-posts-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +35,7 @@ export class PostsList implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
+  /** Charge les articles au premier affichage. */
   ngOnInit(): void {
     this.postsApi
       .list()

@@ -25,6 +25,7 @@ public class TopicController {
 	private final TopicService topicService;
 	private final SubscriptionService subscriptionService;
 
+	/** Injection des dépendances par constructeur. */
 	public TopicController(TopicService topicService, SubscriptionService subscriptionService) {
 		this.topicService = topicService;
 		this.subscriptionService = subscriptionService;
@@ -43,7 +44,10 @@ public class TopicController {
 	/**
 	 * Abonne l’utilisateur authentifié au thème donné.
 	 *
-	 * @return {@code 201 Created} + thème abonné
+	 * @param topicId identifiant du thème
+	 * @param authentication utilisateur authentifié par le JWT
+	 * @return {@code 201} avec le thème suivi ; {@code 404} si le thème n’existe pas ;
+	 *         {@code 409} si l’utilisateur est déjà abonné
 	 */
 	@PostMapping("/{topicId}/subscribe")
 	public ResponseEntity<TopicDto> subscribe(
@@ -57,7 +61,9 @@ public class TopicController {
 	/**
 	 * Désabonne l’utilisateur authentifié du thème donné.
 	 *
-	 * @return {@code 204 No Content}
+	 * @param topicId identifiant du thème
+	 * @param authentication utilisateur authentifié par le JWT
+	 * @return {@code 204} ; {@code 404} si le thème n’existe pas ou si l’utilisateur n’y est pas abonné
 	 */
 	@DeleteMapping("/{topicId}/subscribe")
 	public ResponseEntity<Void> unsubscribe(

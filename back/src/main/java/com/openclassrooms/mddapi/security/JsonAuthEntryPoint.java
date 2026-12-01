@@ -21,10 +21,14 @@ public class JsonAuthEntryPoint implements AuthenticationEntryPoint {
 
 	private final ObjectMapper objectMapper;
 
+	/** Injection des dépendances par constructeur. */
 	public JsonAuthEntryPoint(ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 	}
 
+	/**
+	 * Écrit une réponse 401 au format {@link ErrorResponse} (code {@code UNAUTHORIZED}).
+	 */
 	@Override
 	public void commence(
 			HttpServletRequest request,

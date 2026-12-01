@@ -26,11 +26,16 @@ public class PostController {
 
 	private final PostService postService;
 
+	/** Injection des dépendances par constructeur. */
 	public PostController(PostService postService) {
 		this.postService = postService;
 	}
 
-	/** Liste tous les articles (du plus récent au plus ancien). */
+	/**
+	 * Liste tous les articles, du plus récent au plus ancien.
+	 *
+	 * @return {@code 200} avec les articles
+	 */
 	@GetMapping
 	public ResponseEntity<List<PostDto>> listPosts() {
 		return ResponseEntity.ok(postService.findAll());
@@ -39,7 +44,9 @@ public class PostController {
 	/**
 	 * Fil d’actualité de l’utilisateur connecté (thèmes abonnés).
 	 *
-	 * @param sort {@code desc} (défaut) ou {@code asc}
+	 * @param authentication utilisateur authentifié par le JWT
+	 * @param sort {@code desc} (défaut, plus récent d’abord) ou {@code asc}
+	 * @return {@code 200} avec les articles des thèmes suivis
 	 */
 	@GetMapping("/feed")
 	public ResponseEntity<List<PostDto>> feed(
@@ -49,13 +56,25 @@ public class PostController {
 		return ResponseEntity.ok(postService.findFeed(authentication, sort));
 	}
 
-	/** Détail d’un article. */
+	/**
+	 * Détail d’un article.
+	 *
+	 * @param id identifiant de l’article
+	 * @return {@code 200} avec l’article ; {@code 404} s’il n’existe pas
+	 */
 	@GetMapping("/{id}")
 	public ResponseEntity<PostDto> getPost(@PathVariable Long id) {
 		return ResponseEntity.ok(postService.findById(id));
 	}
 
-	/** Création d’un article par l’utilisateur connecté. */
+	/**
+	 * Création d’un article par l’utilisateur connecté ; auteur et date sont fixés par le serveur.
+	 *
+	 * @param request thème, titre et contenu
+	 * @param authentication auteur authentifié par le JWT
+	 * @return {@code 201} avec l’article ; {@code 400} si les données sont invalides ;
+	 *         {@code 404} si le thème n’existe pas
+	 */
 	@PostMapping
 	public ResponseEntity<PostDto> createPost(
 			@Valid @RequestBody CreatePostRequest request,

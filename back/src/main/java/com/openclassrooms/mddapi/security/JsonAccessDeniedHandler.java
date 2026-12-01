@@ -15,16 +15,22 @@ import java.time.Instant;
 
 /**
  * Réponse JSON 403 homogène (authentifié mais non autorisé).
+ * Le MVP n’a qu’un rôle utilisateur : ce cas ne se produit pas encore, le gestionnaire
+ * garantit un format d’erreur cohérent si des rôles sont ajoutés.
  */
 @Component
 public class JsonAccessDeniedHandler implements AccessDeniedHandler {
 
 	private final ObjectMapper objectMapper;
 
+	/** Injection des dépendances par constructeur. */
 	public JsonAccessDeniedHandler(ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 	}
 
+	/**
+	 * Écrit une réponse 403 au format {@link ErrorResponse} (code {@code FORBIDDEN}).
+	 */
 	@Override
 	public void handle(
 			HttpServletRequest request,

@@ -15,6 +15,10 @@ import { Topic } from './topic';
 import { TopicService } from './topic-service';
 import { apiErrorMessage } from '../shared/api-error';
 
+/**
+ * Liste de tous les thèmes avec le bouton d’abonnement ; une fois abonné, le bouton
+ * devient inactif et affiche « Déjà abonné ».
+ */
 @Component({
   selector: 'app-topics',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +39,7 @@ export class Topics implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
 
+  /** Charge les thèmes et, si l’utilisateur est connecté, ses abonnements. */
   ngOnInit(): void {
     this.loadTopics();
     if (this.auth.isLoggedIn()) {
@@ -42,6 +47,10 @@ export class Topics implements OnInit {
     }
   }
 
+  /**
+   * @param topicId identifiant du thème
+   * @returns `true` si l’utilisateur suit déjà ce thème
+   */
   protected isSubscribed(topicId: number): boolean {
     return this.subscribedIds().has(topicId);
   }
@@ -77,6 +86,7 @@ export class Topics implements OnInit {
       });
   }
 
+  /** Charge la liste des thèmes. */
   private loadTopics(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -98,6 +108,7 @@ export class Topics implements OnInit {
       });
   }
 
+  /** Relit les abonnements depuis le profil pour afficher l’état des boutons. */
   private refreshSubscriptions(): void {
     this.auth
       .me()

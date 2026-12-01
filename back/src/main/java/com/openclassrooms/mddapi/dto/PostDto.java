@@ -26,6 +26,12 @@ public class PostDto {
 	private String authorUsername;
 	private Instant createdAt;
 
+	/**
+	 * Convertit une entité en DTO de sortie (auteur et thème doivent être chargés).
+	 *
+	 * @param post article issu du repository
+	 * @return le DTO prêt à être sérialisé en JSON
+	 */
 	public static PostDto fromEntity(Post post) {
 		return PostDto.builder()
 				.id(post.getId())

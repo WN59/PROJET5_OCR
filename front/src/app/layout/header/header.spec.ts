@@ -32,7 +32,7 @@ describe('Header', () => {
   // Sous jsdom (largeur desktop), la media query masque le menu mobile : le navigateur ignore
   // alors focus(). On vérifie donc l'élément sur lequel focus() est appelé.
   it('focuses the first menu entry when opened and closes on Escape', async () => {
-    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const focus = jest.spyOn(HTMLElement.prototype, 'focus');
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.mdd-header__menu-btn');
 
     button.click();

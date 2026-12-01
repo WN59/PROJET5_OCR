@@ -40,3 +40,10 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Cypress (captures, vidéos et rapports générés par les tests e2e)
+/cypress/screenshots
+/cypress/videos
+/cypress/downloads
+/cypress/reports
+/cypress/.tmp

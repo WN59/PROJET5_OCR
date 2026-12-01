@@ -35,25 +35,49 @@ public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-	/** Ressource absente → 404. */
+	/**
+	 * Ressource absente → 404.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex, WebRequest request) {
 		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), request, null);
 	}
 
-	/** Auth échouée → 401. */
+	/**
+	 * Auth échouée → 401.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException ex, WebRequest request) {
 		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", ex.getMessage(), request, null);
 	}
 
-	/** Conflit métier (doublon e-mail / username) → 409. */
+	/**
+	 * Conflit métier (doublon e-mail / username) → 409.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(ConflictException.class)
 	public ResponseEntity<ErrorResponse> handleBusinessConflict(ConflictException ex, WebRequest request) {
 		return build(HttpStatus.CONFLICT, "CONFLICT", ex.getMessage(), request, null);
 	}
 
-	/** Échec {@code @Valid} sur le body → 400 + détail par champ. */
+	/**
+	 * Échec {@code @Valid} sur le body → 400 + détail par champ.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {
 		List<FieldErrorItem> errors = ex.getBindingResult().getFieldErrors().stream()
@@ -63,7 +87,13 @@ public class GlobalExceptionHandler {
 				"La requête contient des données invalides.", request, errors);
 	}
 
-	/** Contraintes Bean Validation hors body (path/query) → 400. */
+	/**
+	 * Contraintes Bean Validation hors body (path/query) → 400.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(ConstraintViolationException.class)
 	public ResponseEntity<ErrorResponse> handleConstraint(ConstraintViolationException ex, WebRequest request) {
 		List<FieldErrorItem> errors = ex.getConstraintViolations().stream()
@@ -79,6 +109,10 @@ public class GlobalExceptionHandler {
 	/**
 	 * Paramètre manquant, type incorrect, JSON illisible → 400.
 	 * Message générique : le message technique (types Java, détails Jackson) reste dans les logs.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
 	 */
 	@ExceptionHandler({
 			MissingServletRequestParameterException.class,
@@ -90,7 +124,13 @@ public class GlobalExceptionHandler {
 		return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Requête incorrecte.", request, null);
 	}
 
-	/** Mauvaise méthode HTTP (ex. POST sur une ressource GET-only) → 405. */
+	/**
+	 * Mauvaise méthode HTTP (ex. POST sur une ressource GET-only) → 405.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ErrorResponse> handleMethodNotAllowed(
 			HttpRequestMethodNotSupportedException ex, WebRequest request) {
@@ -98,7 +138,13 @@ public class GlobalExceptionHandler {
 				"Méthode HTTP non supportée pour cette ressource.", request, null);
 	}
 
-	/** Violation unique / FK → 409. */
+	/**
+	 * Violation unique / FK → 409.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException ex, WebRequest request) {
 		log.warn("Conflit d'intégrité données", ex);
@@ -106,7 +152,13 @@ public class GlobalExceptionHandler {
 				"Conflit avec une donnée existante (contrainte unique / FK).", request, null);
 	}
 
-	/** MySQL injoignable ou erreur d’accès données → 503. */
+	/**
+	 * MySQL injoignable ou erreur d’accès données → 503.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(DataAccessException.class)
 	public ResponseEntity<ErrorResponse> handleDataAccess(DataAccessException ex, WebRequest request) {
 		log.error("Erreur d'accès base de données", ex);
@@ -114,7 +166,13 @@ public class GlobalExceptionHandler {
 				"Impossible d'accéder à la base de données.", request, null);
 	}
 
-	/** Filet de sécurité pour toute autre exception → 500. */
+	/**
+	 * Filet de sécurité pour toute autre exception → 500.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d’erreur JSON
+	 */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, WebRequest request) {
 		log.error("Erreur inattendue: {} — {}", ex.getClass().getName(), ex.getMessage(), ex);
@@ -122,6 +180,7 @@ public class GlobalExceptionHandler {
 				"Une erreur interne est survenue.", request, null);
 	}
 
+	/** Convertit une erreur de validation Spring en élément de la réponse JSON. */
 	private FieldErrorItem toFieldError(FieldError error) {
 		return FieldErrorItem.builder()
 				.field(error.getField())
@@ -129,6 +188,7 @@ public class GlobalExceptionHandler {
 				.build();
 	}
 
+	/** Construit la réponse d’erreur homogène (horodatage, statut, code, message, chemin, détails). */
 	private ResponseEntity<ErrorResponse> build(
 			HttpStatus status,
 			String code,
