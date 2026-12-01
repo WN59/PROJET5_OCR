@@ -9,20 +9,37 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Adapter {@link User} → {@link UserDetails} pour Spring Security.
+ * Adaptateur {@link User} → {@link UserDetails} : représente l’utilisateur connecté dans Spring Security.
+ * Tous les comptes ont le rôle {@code ROLE_USER} et sont toujours actifs (pas de verrouillage dans le MVP).
  */
 public class MddUserDetails implements UserDetails {
 
+	/** Utilisateur authentifié (champ sérialisable : {@link UserDetails} étend {@code Serializable}). */
 	private final User user;
 
+	/**
+	 * Enveloppe un utilisateur pour Spring Security.
+	 *
+	 * @param user utilisateur chargé depuis la base
+	 */
 	public MddUserDetails(User user) {
 		this.user = user;
 	}
 
+	/**
+	 * Entité utilisateur portée par l’authentification.
+	 *
+	 * @return l’utilisateur connecté
+	 */
 	public User getUser() {
 		return user;
 	}
 
+	/**
+	 * Identifiant de l’utilisateur connecté.
+	 *
+	 * @return l’identifiant
+	 */
 	public Long getId() {
 		return user.getId();
 	}

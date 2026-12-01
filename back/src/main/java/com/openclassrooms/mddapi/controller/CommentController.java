@@ -25,17 +25,31 @@ public class CommentController {
 
 	private final CommentService commentService;
 
+	/** Injection des dépendances par constructeur. */
 	public CommentController(CommentService commentService) {
 		this.commentService = commentService;
 	}
 
-	/** Liste les commentaires d’un article (du plus ancien au plus récent). */
+	/**
+	 * Liste les commentaires d’un article, du plus ancien au plus récent.
+	 *
+	 * @param postId identifiant de l’article
+	 * @return {@code 200} avec les commentaires ; {@code 404} si l’article n’existe pas
+	 */
 	@GetMapping
 	public ResponseEntity<List<CommentDto>> listComments(@PathVariable Long postId) {
 		return ResponseEntity.ok(commentService.findByPostId(postId));
 	}
 
-	/** Publie un commentaire sur l’article. */
+	/**
+	 * Publie un commentaire sur un article ; auteur et date sont fixés par le serveur.
+	 *
+	 * @param postId identifiant de l’article
+	 * @param request contenu du commentaire
+	 * @param authentication auteur authentifié par le JWT
+	 * @return {@code 201} avec le commentaire ; {@code 400} si le contenu est vide ;
+	 *         {@code 404} si l’article n’existe pas
+	 */
 	@PostMapping
 	public ResponseEntity<CommentDto> createComment(
 			@PathVariable Long postId,

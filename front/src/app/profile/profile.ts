@@ -19,6 +19,10 @@ import { apiErrorMessage } from '../shared/api-error';
 import { PASSWORD_PATTERN } from '../auth/password';
 
 
+/**
+ * Profil : consultation et modification (nom, e-mail, mot de passe optionnel) et liste des
+ * abonnements, avec le désabonnement (seul endroit où il est possible, selon la spécification).
+ */
 @Component({
   selector: 'app-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,10 +51,12 @@ export class Profile implements OnInit {
     password: ['', [Validators.pattern(PASSWORD_PATTERN)]],
   });
 
+  /** Charge le profil au premier affichage. */
   ngOnInit(): void {
     this.loadProfile();
   }
 
+  /** Enregistre le profil ; un mot de passe vide conserve l’ancien. */
   protected save(): void {
     if (this.form.invalid || this.saving()) {
       this.form.markAllAsTouched();
@@ -85,6 +91,10 @@ export class Profile implements OnInit {
       });
   }
 
+  /**
+   * Désabonne l’utilisateur du thème et le retire de la liste.
+   * @param topic thème à ne plus suivre
+   */
   protected unsubscribe(topic: Topic): void {
     if (this.busyId() !== null) {
       return;
@@ -114,6 +124,7 @@ export class Profile implements OnInit {
       });
   }
 
+  /** Charge le profil et remplit le formulaire. */
   private loadProfile(): void {
     this.auth
       .me()

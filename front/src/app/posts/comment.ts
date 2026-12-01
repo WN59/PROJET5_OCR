@@ -1,3 +1,4 @@
+/** Commentaire tel que renvoyé par l’API. */
 export interface Comment {
   id: number;
   content: string;
@@ -7,6 +8,7 @@ export interface Comment {
   createdAt: string;
 }
 
+/** Données de création d’un commentaire ; auteur et date sont fixés par le serveur. */
 export interface CreateCommentPayload {
   content: string;
 }

@@ -29,6 +29,7 @@ public class CommentService {
 	private final PostRepository postRepository;
 	private final UserRepository userRepository;
 
+	/** Injection des dépendances par constructeur. */
 	public CommentService(
 			CommentRepository commentRepository,
 			PostRepository postRepository,
@@ -39,6 +40,13 @@ public class CommentService {
 		this.userRepository = userRepository;
 	}
 
+	/**
+	 * Liste les commentaires d’un article, du plus ancien au plus récent.
+	 *
+	 * @param postId identifiant de l’article
+	 * @return les commentaires avec leur auteur
+	 * @throws ResourceNotFoundException si l’article n’existe pas
+	 */
 	@Transactional(readOnly = true)
 	public List<CommentDto> findByPostId(Long postId) {
 		ensurePostExists(postId);
@@ -47,6 +55,16 @@ public class CommentService {
 				.toList();
 	}
 
+	/**
+	 * Publie un commentaire. L’auteur (utilisateur connecté) et la date sont fixés par le serveur ;
+	 * un commentaire porte toujours sur un article (pas de sous-commentaire).
+	 *
+	 * @param postId identifiant de l’article commenté
+	 * @param request contenu du commentaire
+	 * @param authentication authentification de l’auteur
+	 * @return le commentaire créé
+	 * @throws ResourceNotFoundException si l’article n’existe pas
+	 */
 	@Transactional
 	public CommentDto create(Long postId, CreateCommentRequest request, Authentication authentication) {
 		Post post = postRepository.findById(postId)
@@ -73,6 +91,7 @@ public class CommentService {
 		}
 	}
 
+	/** Recharge l’utilisateur connecté depuis la base pour l’utiliser dans la transaction courante. */
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())

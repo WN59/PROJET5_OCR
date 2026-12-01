@@ -16,6 +16,9 @@ import { Topic } from '../topics/topic';
 import { PostService } from './post-service';
 import { apiErrorMessage } from '../shared/api-error';
 
+/**
+ * Création d’un article : choix du thème, titre et contenu. Ouvre l’article une fois publié.
+ */
 @Component({
   selector: 'app-post-create',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +44,7 @@ export class PostCreate implements OnInit {
     content: ['', Validators.required],
   });
 
+  /** Charge les thèmes et présélectionne le premier. */
   ngOnInit(): void {
     this.topicsApi
       .list()
@@ -62,6 +66,7 @@ export class PostCreate implements OnInit {
       });
   }
 
+  /** Valide le formulaire, publie l’article puis ouvre son détail. */
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

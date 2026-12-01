@@ -20,6 +20,7 @@ public class TopicService {
 
 	private final TopicRepository topicRepository;
 
+	/** Injection des dépendances par constructeur. */
 	public TopicService(TopicRepository topicRepository) {
 		this.topicRepository = topicRepository;
 	}
@@ -27,7 +28,7 @@ public class TopicService {
 	/**
 	 * Récupère tous les thèmes et les mappe en DTO (pas d’entité JPA exposée).
 	 *
-	 * @return liste de {@link TopicDto} (jamais {@code null})
+	 * @return liste de {@link TopicDto}, vide s’il n’y a aucun thème (jamais {@code null})
 	 */
 	@Transactional(readOnly = true)
 	public List<TopicDto> findAll() {

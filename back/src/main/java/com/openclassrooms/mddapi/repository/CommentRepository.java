@@ -13,6 +13,12 @@ import java.util.Optional;
  */
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
+	/**
+	 * Commentaires d’un article avec leur auteur, du plus ancien au plus récent.
+	 *
+	 * @param postId identifiant de l’article
+	 * @return les commentaires
+	 */
 	@Query("""
 			SELECT c FROM Comment c
 			JOIN FETCH c.author
@@ -22,6 +28,12 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 			""")
 	List<Comment> findByPostIdWithAuthor(@Param("postId") Long postId);
 
+	/**
+	 * Un commentaire avec son auteur et son article chargés en une requête.
+	 *
+	 * @param id identifiant du commentaire
+	 * @return le commentaire, ou vide s’il n’existe pas
+	 */
 	@Query("""
 			SELECT c FROM Comment c
 			JOIN FETCH c.author

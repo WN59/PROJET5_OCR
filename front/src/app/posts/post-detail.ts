@@ -18,6 +18,10 @@ import { CommentService } from './comment-service';
 import { PostService } from './post-service';
 import { apiErrorMessage } from '../shared/api-error';
 
+/**
+ * Détail d’un article (thème, titre, auteur, date, contenu) avec ses commentaires
+ * et le formulaire d’ajout de commentaire.
+ */
 @Component({
   selector: 'app-post-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +49,7 @@ export class PostDetail implements OnInit {
     content: ['', Validators.required],
   });
 
+  /** Lit l’identifiant dans l’URL, charge l’article puis ses commentaires. */
   ngOnInit(): void {
     this.postId = Number(this.route.snapshot.paramMap.get('id'));
     if (!Number.isFinite(this.postId) || this.postId <= 0) {
@@ -71,6 +76,7 @@ export class PostDetail implements OnInit {
       });
   }
 
+  /** Publie le commentaire, l’ajoute à la liste et vide le champ. */
   protected submitComment(): void {
     if (this.form.invalid || this.submitting()) {
       this.form.markAllAsTouched();
@@ -98,6 +104,7 @@ export class PostDetail implements OnInit {
       });
   }
 
+  /** Charge les commentaires de l’article affiché. */
   private loadComments(): void {
     this.commentsApi
       .listByPost(this.postId)

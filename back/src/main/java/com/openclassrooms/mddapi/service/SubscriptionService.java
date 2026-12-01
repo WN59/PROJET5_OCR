@@ -27,6 +27,7 @@ public class SubscriptionService {
 	private final TopicRepository topicRepository;
 	private final UserRepository userRepository;
 
+	/** Injection des dépendances par constructeur. */
 	public SubscriptionService(
 			SubscriptionRepository subscriptionRepository,
 			TopicRepository topicRepository,
@@ -37,6 +38,15 @@ public class SubscriptionService {
 		this.userRepository = userRepository;
 	}
 
+	/**
+	 * Abonne l’utilisateur connecté à un thème.
+	 *
+	 * @param topicId identifiant du thème
+	 * @param authentication authentification de l’utilisateur
+	 * @return le thème suivi
+	 * @throws ResourceNotFoundException si le thème n’existe pas
+	 * @throws ConflictException si l’utilisateur est déjà abonné
+	 */
 	@Transactional
 	public TopicDto subscribe(Long topicId, Authentication authentication) {
 		User user = requireManagedUser(authentication);
@@ -56,6 +66,13 @@ public class SubscriptionService {
 		return TopicDto.fromEntity(topic);
 	}
 
+	/**
+	 * Désabonne l’utilisateur connecté d’un thème.
+	 *
+	 * @param topicId identifiant du thème
+	 * @param authentication authentification de l’utilisateur
+	 * @throws ResourceNotFoundException si le thème n’existe pas ou si l’utilisateur n’y est pas abonné
+	 */
 	@Transactional
 	public void unsubscribe(Long topicId, Authentication authentication) {
 		User user = requireManagedUser(authentication);
@@ -70,6 +87,7 @@ public class SubscriptionService {
 		log.info("Désabonnement OK — userId={}, topicId={}", user.getId(), topicId);
 	}
 
+	/** Recharge l’utilisateur connecté depuis la base pour l’utiliser dans la transaction courante. */
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())

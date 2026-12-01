@@ -14,11 +14,31 @@ import java.util.Optional;
  */
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
 
-	/** Charge les thèmes dans la même requête (évite un SELECT par abonnement : N+1). */
+	/**
+	 * Abonnements d’un utilisateur ; les thèmes sont chargés dans la même requête
+	 * (évite un SELECT par abonnement : problème N+1).
+	 *
+	 * @param user utilisateur
+	 * @return ses abonnements
+	 */
 	@EntityGraph(attributePaths = "topic")
 	List<Subscription> findByUser(User user);
 
+	/**
+	 * L’abonnement d’un utilisateur à un thème.
+	 *
+	 * @param user utilisateur
+	 * @param topic thème
+	 * @return l’abonnement, ou vide si l’utilisateur ne suit pas ce thème
+	 */
 	Optional<Subscription> findByUserAndTopic(User user, Topic topic);
 
+	/**
+	 * Indique si l’utilisateur suit déjà ce thème.
+	 *
+	 * @param user utilisateur
+	 * @param topic thème
+	 * @return {@code true} s’il est abonné
+	 */
 	boolean existsByUserAndTopic(User user, Topic topic);
 }

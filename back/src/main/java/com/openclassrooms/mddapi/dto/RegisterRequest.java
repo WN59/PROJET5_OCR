@@ -18,6 +18,7 @@ public class RegisterRequest {
 
 	/** Règle ORION : ≥ 8 caractères, au moins un chiffre, une minuscule, une majuscule et un caractère spécial. */
 	public static final String PASSWORD_REGEX = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$";
+	/** Message d’erreur affiché quand le mot de passe ne respecte pas {@link #PASSWORD_REGEX}. */
 	public static final String PASSWORD_MESSAGE =
 			"Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
 

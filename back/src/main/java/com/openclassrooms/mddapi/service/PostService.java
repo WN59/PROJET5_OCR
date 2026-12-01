@@ -33,6 +33,7 @@ public class PostService {
 	private final UserRepository userRepository;
 	private final SubscriptionRepository subscriptionRepository;
 
+	/** Injection des dépendances par constructeur. */
 	public PostService(
 			PostRepository postRepository,
 			TopicRepository topicRepository,
@@ -45,6 +46,11 @@ public class PostService {
 		this.subscriptionRepository = subscriptionRepository;
 	}
 
+	/**
+	 * Liste tous les articles, du plus récent au plus ancien, avec leur auteur et leur thème.
+	 *
+	 * @return les articles (liste vide s’il n’y en a aucun)
+	 */
 	@Transactional(readOnly = true)
 	public List<PostDto> findAll() {
 		return postRepository.findAllWithDetails().stream()
@@ -52,6 +58,13 @@ public class PostService {
 				.toList();
 	}
 
+	/**
+	 * Renvoie un article avec son auteur et son thème.
+	 *
+	 * @param id identifiant de l’article
+	 * @return l’article
+	 * @throws ResourceNotFoundException si l’article n’existe pas
+	 */
 	@Transactional(readOnly = true)
 	public PostDto findById(Long id) {
 		return postRepository.findByIdWithDetails(id)
@@ -62,7 +75,10 @@ public class PostService {
 	/**
 	 * Fil d’actualité : articles des thèmes auxquels l’utilisateur est abonné.
 	 *
-	 * @param sort {@code asc} ou {@code desc} (défaut) sur {@code createdAt}
+	 * @param authentication authentification de l’utilisateur connecté
+	 * @param sort {@code asc} (plus ancien d’abord) ou {@code desc} (défaut, plus récent d’abord) ;
+	 *             toute autre valeur vaut {@code desc}
+	 * @return les articles des thèmes suivis ; liste vide sans abonnement
 	 */
 	@Transactional(readOnly = true)
 	public List<PostDto> findFeed(Authentication authentication, String sort) {
@@ -87,6 +103,14 @@ public class PostService {
 		return posts.stream().map(PostDto::fromEntity).toList();
 	}
 
+	/**
+	 * Publie un article. L’auteur (utilisateur connecté) et la date sont fixés par le serveur.
+	 *
+	 * @param request thème, titre et contenu (titre et contenu sont nettoyés des espaces)
+	 * @param authentication authentification de l’auteur
+	 * @return l’article créé
+	 * @throws ResourceNotFoundException si le thème n’existe pas
+	 */
 	@Transactional
 	public PostDto create(CreatePostRequest request, Authentication authentication) {
 		User author = requireManagedUser(authentication);
@@ -108,6 +132,7 @@ public class PostService {
 		return PostDto.fromEntity(loaded);
 	}
 
+	/** Recharge l’utilisateur connecté depuis la base pour l’utiliser dans la transaction courante. */
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())

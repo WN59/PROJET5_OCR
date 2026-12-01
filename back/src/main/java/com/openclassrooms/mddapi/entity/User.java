@@ -44,6 +44,7 @@ public class User {
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
+	/** Date de création fixée par le serveur au premier enregistrement. */
 	@PrePersist
 	void onCreate() {
 		if (createdAt == null) {
