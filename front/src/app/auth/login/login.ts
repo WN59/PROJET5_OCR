@@ -8,7 +8,7 @@ import { AuthService } from '../auth-service';
 import { apiErrorMessage } from '../../shared/api-error';
 
 /**
- * Écran de connexion par e-mail ou nom d’utilisateur ; redirige vers le fil en cas de succès.
+ * Écran de connexion par e-mail ou nom d'utilisateur ; redirige vers le fil en cas de succès.
  */
 @Component({
   selector: 'app-login',
@@ -31,7 +31,7 @@ export class Login {
     password: ['', Validators.required],
   });
 
-  /** Valide le formulaire, appelle l’API et affiche son message d’erreur en cas d’échec. */
+  /** Valide le formulaire, appelle l'API et affiche son message d'erreur en cas d'échec. */
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Gestion des comptes : inscription, connexion (e-mail ou nom d’utilisateur), lecture et
+ * Gestion des comptes : inscription, connexion (e-mail ou nom d'utilisateur), lecture et
  * modification du profil. Chaque opération réussie renvoie un JWT ({@link JwtService}).
  */
 @Service
@@ -51,11 +51,11 @@ public class AuthService {
 	}
 
 	/**
-	 * Crée un compte. L’e-mail est normalisé en minuscules et le mot de passe haché en BCrypt.
+	 * Crée un compte. L'e-mail est normalisé en minuscules et le mot de passe haché en BCrypt.
 	 *
-	 * @param request e-mail, nom d’utilisateur et mot de passe (déjà validés par Bean Validation)
+	 * @param request e-mail, nom d'utilisateur et mot de passe (déjà validés par Bean Validation)
 	 * @return le JWT du nouveau compte et son profil
-	 * @throws ConflictException si l’e-mail ou le nom d’utilisateur est déjà utilisé
+	 * @throws ConflictException si l'e-mail ou le nom d'utilisateur est déjà utilisé
 	 */
 	@Transactional
 	public AuthResponse register(RegisterRequest request) {
@@ -75,18 +75,18 @@ public class AuthService {
 				.passwordHash(passwordEncoder.encode(request.getPassword()))
 				.build());
 
-		log.info("Inscription OK — userId={}", user.getId());
+		log.info("Inscription OK - userId={}", user.getId());
 		return toAuthResponse(user);
 	}
 
 	/**
-	 * Authentifie un utilisateur par e-mail ou nom d’utilisateur.
+	 * Authentifie un utilisateur par e-mail ou nom d'utilisateur.
 	 * Le même message est renvoyé pour un compte inconnu et un mauvais mot de passe,
 	 * pour ne pas révéler quels comptes existent.
 	 *
 	 * @param request identifiant (e-mail ou nom) et mot de passe
-	 * @return un JWT et le profil de l’utilisateur
-	 * @throws UnauthorizedException si l’identifiant ou le mot de passe est incorrect
+	 * @return un JWT et le profil de l'utilisateur
+	 * @throws UnauthorizedException si l'identifiant ou le mot de passe est incorrect
 	 */
 	@Transactional(readOnly = true)
 	public AuthResponse login(LoginRequest request) {
@@ -96,20 +96,20 @@ public class AuthService {
 				.orElseThrow(() -> new UnauthorizedException("Identifiants invalides."));
 
 		if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-			log.warn("Échec connexion — login={}", login);
+			log.warn("Échec connexion - login={}", login);
 			throw new UnauthorizedException("Identifiants invalides.");
 		}
 
-		log.info("Connexion OK — userId={}", user.getId());
+		log.info("Connexion OK - userId={}", user.getId());
 		return toAuthResponse(user);
 	}
 
 	/**
-	 * Renvoie le profil de l’utilisateur connecté avec ses abonnements.
+	 * Renvoie le profil de l'utilisateur connecté avec ses abonnements.
 	 *
 	 * @param authentication authentification construite par le filtre JWT
-	 * @return e-mail, nom d’utilisateur et thèmes suivis
-	 * @throws UnauthorizedException si la requête n’est pas authentifiée
+	 * @return e-mail, nom d'utilisateur et thèmes suivis
+	 * @throws UnauthorizedException si la requête n'est pas authentifiée
 	 */
 	@Transactional(readOnly = true)
 	public UserProfileDto me(Authentication authentication) {
@@ -118,14 +118,14 @@ public class AuthService {
 	}
 
 	/**
-	 * Modifie l’e-mail, le nom d’utilisateur et, s’il est renseigné, le mot de passe.
-	 * Un nouveau JWT est émis car le nom d’utilisateur fait partie du jeton.
+	 * Modifie l'e-mail, le nom d'utilisateur et, s'il est renseigné, le mot de passe.
+	 * Un nouveau JWT est émis car le nom d'utilisateur fait partie du jeton.
 	 *
-	 * @param authentication authentification de l’utilisateur connecté
+	 * @param authentication authentification de l'utilisateur connecté
 	 * @param request nouvelles valeurs ; mot de passe vide = inchangé
 	 * @return un JWT rafraîchi et le profil à jour
-	 * @throws ConflictException si l’e-mail ou le nom est déjà pris par un autre compte
-	 * @throws UnauthorizedException si le compte n’existe plus
+	 * @throws ConflictException si l'e-mail ou le nom est déjà pris par un autre compte
+	 * @throws UnauthorizedException si le compte n'existe plus
 	 */
 	@Transactional
 	public AuthResponse updateProfile(Authentication authentication, UpdateProfileRequest request) {
@@ -156,16 +156,16 @@ public class AuthService {
 		}
 
 		User saved = userRepository.save(user);
-		log.info("Profil mis à jour — userId={}", saved.getId());
+		log.info("Profil mis à jour - userId={}", saved.getId());
 		return toAuthResponse(saved);
 	}
 
 	/**
-	 * Extrait l’utilisateur de l’authentification courante (utilisé par tous les services).
+	 * Extrait l'utilisateur de l'authentification courante (utilisé par tous les services).
 	 *
 	 * @param authentication authentification fournie par Spring Security, éventuellement {@code null}
-	 * @return l’entité {@link User} portée par le jeton
-	 * @throws UnauthorizedException si la requête n’est pas authentifiée par un JWT
+	 * @return l'entité {@link User} portée par le jeton
+	 * @throws UnauthorizedException si la requête n'est pas authentifiée par un JWT
 	 */
 	public static User requireCurrentUser(Authentication authentication) {
 		if (authentication == null || !(authentication.getPrincipal() instanceof MddUserDetails details)) {

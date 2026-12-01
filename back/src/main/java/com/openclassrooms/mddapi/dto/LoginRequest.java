@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Corps JSON de connexion : {@code login} = e-mail ou nom d’utilisateur.
+ * Corps JSON de connexion : {@code login} = e-mail ou nom d'utilisateur.
  */
 @Getter
 @Setter

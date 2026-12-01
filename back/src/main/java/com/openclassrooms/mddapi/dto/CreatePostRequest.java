@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Corps JSON de création d’article.
+ * Corps JSON de création d'article.
  */
 @Getter
 @Setter

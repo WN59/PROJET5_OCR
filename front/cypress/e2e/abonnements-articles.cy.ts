@@ -10,7 +10,7 @@ describe('Thèmes, fil, articles et commentaires', () => {
     // Thèmes : le bouton devient inactif « Déjà abonné »
     cy.visit('/topics');
     cy.contains('li', 'DevOps').within(() => {
-      cy.contains('button', 'S’abonner').click();
+      cy.contains('button', "S'abonner").click();
       cy.contains('button', 'Déjà abonné').should('be.disabled');
     });
 

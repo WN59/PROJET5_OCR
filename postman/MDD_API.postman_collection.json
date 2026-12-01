@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "MDD API — PROJET5_OCR",
-    "description": "Collection pour tester l’API MDD (auth JWT + thèmes + articles + commentaires + feed).\n\nOrdre conseillé :\n1. Auth → Login (alice)\n2. Topics → List / Subscribe\n3. Posts → Feed / List / Create / Get by id\n4. Comments → List / Create\n\nLe token JWT est enregistré automatiquement après Login ou Register.",
+    "name": "MDD API - PROJET5_OCR",
+    "description": "Collection pour tester l'API MDD (auth JWT + thèmes + articles + commentaires + feed).\n\nOrdre conseillé :\n1. Auth → Login (alice)\n2. Topics → List / Subscribe\n3. Posts → Feed / List / Create / Get by id\n4. Comments → List / Create\n\nLe token JWT est enregistré automatiquement après Login ou Register.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -254,7 +254,7 @@
               "raw": ""
             },
             "url": "{{baseUrl}}/topics/{{topicId}}/subscribe",
-            "description": "Abonne l’utilisateur connecté au thème `topicId`. JWT requis."
+            "description": "Abonne l'utilisateur connecté au thème `topicId`. JWT requis."
           }
         },
         {
@@ -276,7 +276,7 @@
             "method": "DELETE",
             "header": [],
             "url": "{{baseUrl}}/topics/{{topicId}}/subscribe",
-            "description": "Désabonne l’utilisateur connecté. JWT requis."
+            "description": "Désabonne l'utilisateur connecté. JWT requis."
           }
         }
       ]
@@ -303,7 +303,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/posts/feed?sort=desc",
-            "description": "Fil d’actualité (thèmes abonnés). JWT requis. sort=asc|desc."
+            "description": "Fil d'actualité (thèmes abonnés). JWT requis. sort=asc|desc."
           }
         },
         {
@@ -387,7 +387,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/posts/{{postId}}",
-            "description": "Détail d’un article. JWT requis."
+            "description": "Détail d'un article. JWT requis."
           }
         }
       ]
@@ -414,7 +414,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/posts/{{postId}}/comments",
-            "description": "Commentaires d’un article. JWT requis."
+            "description": "Commentaires d'un article. JWT requis."
           }
         },
         {

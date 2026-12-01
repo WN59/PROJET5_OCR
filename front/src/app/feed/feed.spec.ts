@@ -81,6 +81,6 @@ describe('Feed', () => {
     postService = { feed: jest.fn(() => throwError(() => new HttpErrorResponse({ status: 0 }))) };
     const fixture = await render();
 
-    expect(fixture.nativeElement.textContent).toContain('Impossible de charger le fil d’actualité.');
+    expect(fixture.nativeElement.textContent).toContain("Impossible de charger le fil d'actualité.");
   });
 });

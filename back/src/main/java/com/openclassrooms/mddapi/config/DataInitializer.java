@@ -292,7 +292,7 @@ public class DataInitializer {
 					.build());
 
 			log.info(
-					"Seed OK — users: alice/bob/charlie/diana — pwd: {} — topics: 6 — posts: 10 — comments: 10",
+					"Seed OK - users: alice/bob/charlie/diana - pwd: {} - topics: 6 - posts: 10 - comments: 10",
 					DEMO_PASSWORD
 			);
 		};

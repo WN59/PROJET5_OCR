@@ -42,12 +42,12 @@ public class TopicController {
 	}
 
 	/**
-	 * Abonne l’utilisateur authentifié au thème donné.
+	 * Abonne l'utilisateur authentifié au thème donné.
 	 *
 	 * @param topicId identifiant du thème
 	 * @param authentication utilisateur authentifié par le JWT
-	 * @return {@code 201} avec le thème suivi ; {@code 404} si le thème n’existe pas ;
-	 *         {@code 409} si l’utilisateur est déjà abonné
+	 * @return {@code 201} avec le thème suivi ; {@code 404} si le thème n'existe pas ;
+	 *         {@code 409} si l'utilisateur est déjà abonné
 	 */
 	@PostMapping("/{topicId}/subscribe")
 	public ResponseEntity<TopicDto> subscribe(
@@ -59,11 +59,11 @@ public class TopicController {
 	}
 
 	/**
-	 * Désabonne l’utilisateur authentifié du thème donné.
+	 * Désabonne l'utilisateur authentifié du thème donné.
 	 *
 	 * @param topicId identifiant du thème
 	 * @param authentication utilisateur authentifié par le JWT
-	 * @return {@code 204} ; {@code 404} si le thème n’existe pas ou si l’utilisateur n’y est pas abonné
+	 * @return {@code 204} ; {@code 404} si le thème n'existe pas ou si l'utilisateur n'y est pas abonné
 	 */
 	@DeleteMapping("/{topicId}/subscribe")
 	public ResponseEntity<Void> unsubscribe(

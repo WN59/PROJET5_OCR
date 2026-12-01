@@ -23,7 +23,7 @@ public class CorsConfig {
 
 	/**
 	 * Autorise les appels du front depuis les origines configurées (séparées par des virgules),
-	 * avec les méthodes HTTP utilisées par l’API.
+	 * avec les méthodes HTTP utilisées par l'API.
 	 *
 	 * @return la configuration CORS appliquée à toutes les routes
 	 */

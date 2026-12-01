@@ -13,7 +13,7 @@ import { AuthService } from '../../auth/auth-service';
 
 /**
  * En-tête des pages connectées : navigation, déconnexion et menu latéral en mobile
- * (accessible au clavier : focus à l’ouverture, Échap pour fermer).
+ * (accessible au clavier : focus à l'ouverture, Échap pour fermer).
  */
 @Component({
   selector: 'app-header',
@@ -60,7 +60,7 @@ export class Header {
     this.menuButton().nativeElement.focus();
   }
 
-  /** Ferme le menu et déconnecte l’utilisateur. */
+  /** Ferme le menu et déconnecte l'utilisateur. */
   protected logout(): void {
     this.closeMenu();
     this.auth.logout();

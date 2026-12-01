@@ -17,7 +17,7 @@ import { PostService } from './post-service';
 import { apiErrorMessage } from '../shared/api-error';
 
 /**
- * Création d’un article : choix du thème, titre et contenu. Ouvre l’article une fois publié.
+ * Création d'un article : choix du thème, titre et contenu. Ouvre l'article une fois publié.
  */
 @Component({
   selector: 'app-post-create',
@@ -66,7 +66,7 @@ export class PostCreate implements OnInit {
       });
   }
 
-  /** Valide le formulaire, publie l’article puis ouvre son détail. */
+  /** Valide le formulaire, publie l'article puis ouvre son détail. */
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

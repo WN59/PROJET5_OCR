@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Adaptateur {@link User} → {@link UserDetails} : représente l’utilisateur connecté dans Spring Security.
+ * Adaptateur {@link User} → {@link UserDetails} : représente l'utilisateur connecté dans Spring Security.
  * Tous les comptes ont le rôle {@code ROLE_USER} et sont toujours actifs (pas de verrouillage dans le MVP).
  */
 public class MddUserDetails implements UserDetails {
@@ -27,18 +27,18 @@ public class MddUserDetails implements UserDetails {
 	}
 
 	/**
-	 * Entité utilisateur portée par l’authentification.
+	 * Entité utilisateur portée par l'authentification.
 	 *
-	 * @return l’utilisateur connecté
+	 * @return l'utilisateur connecté
 	 */
 	public User getUser() {
 		return user;
 	}
 
 	/**
-	 * Identifiant de l’utilisateur connecté.
+	 * Identifiant de l'utilisateur connecté.
 	 *
-	 * @return l’identifiant
+	 * @return l'identifiant
 	 */
 	public Long getId() {
 		return user.getId();

@@ -27,7 +27,7 @@ public class SecurityConfig {
 	/**
 	 * Hachage des mots de passe en BCrypt (lent et salé, résistant aux attaques par force brute).
 	 *
-	 * @return l’encodeur utilisé à l’inscription, à la connexion et au changement de mot de passe
+	 * @return l'encodeur utilisé à l'inscription, à la connexion et au changement de mot de passe
 	 */
 	@Bean
 	PasswordEncoder passwordEncoder() {
@@ -35,7 +35,7 @@ public class SecurityConfig {
 	}
 
 	/**
-	 * Le filtre JWT est un {@code @Component} : sans cela, Boot l’enregistrerait aussi
+	 * Le filtre JWT est un {@code @Component} : sans cela, Boot l'enregistrerait aussi
 	 * directement sur le conteneur de servlets (exécution en double). Il ne doit tourner
 	 * que dans la chaîne Spring Security.
 	 *
@@ -52,15 +52,15 @@ public class SecurityConfig {
 	}
 
 	/**
-	 * Chaîne de sécurité de l’API : sans état (pas de session ni de cookie, donc pas de CSRF),
-	 * CORS limité au front, erreurs 401/403 en JSON et filtre JWT avant l’authentification standard.
+	 * Chaîne de sécurité de l'API : sans état (pas de session ni de cookie, donc pas de CSRF),
+	 * CORS limité au front, erreurs 401/403 en JSON et filtre JWT avant l'authentification standard.
 	 * Publics : {@code POST /api/auth/register}, {@code POST /api/auth/login}, {@code GET /api/topics}.
 	 *
 	 * @param http configuration de sécurité HTTP
 	 * @param jwtFilter filtre JWT
 	 * @param authEntryPoint réponse JSON 401
 	 * @param accessDeniedHandler réponse JSON 403
-	 * @return la chaîne de filtres de l’API
+	 * @return la chaîne de filtres de l'API
 	 * @throws Exception si la configuration est invalide
 	 */
 	@Bean

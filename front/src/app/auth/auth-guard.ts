@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth-service';
 
-/** Redirige vers /login si l’utilisateur n’est pas authentifié. */
+/** Redirige vers /login si l'utilisateur n'est pas authentifié. */
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);

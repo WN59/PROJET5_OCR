@@ -12,7 +12,7 @@ import java.util.Date;
 
 /**
  * Création et validation des jetons JWT signés en HS256.
- * Le sujet du jeton est l’identifiant de l’utilisateur ; la durée de vie vient de {@code app.jwt.expiration-ms}.
+ * Le sujet du jeton est l'identifiant de l'utilisateur ; la durée de vie vient de {@code app.jwt.expiration-ms}.
  */
 @Service
 public class JwtService {
@@ -25,7 +25,7 @@ public class JwtService {
 	 *
 	 * @param properties secret ({@code MDD_JWT_SECRET}) et durée de vie des jetons
 	 * @throws IllegalStateException si le secret fait moins de 32 octets (minimum pour HS256) :
-	 *                               l’application refuse alors de démarrer
+	 *                               l'application refuse alors de démarrer
 	 */
 	public JwtService(JwtProperties properties) {
 		this.properties = properties;
@@ -40,9 +40,9 @@ public class JwtService {
 	/**
 	 * Émet un JWT signé pour un utilisateur.
 	 *
-	 * @param userId identifiant de l’utilisateur, utilisé comme sujet du jeton
-	 * @param username nom d’utilisateur, ajouté en information (claim {@code username})
-	 * @return le jeton compact, à envoyer dans l’en-tête {@code Authorization: Bearer}
+	 * @param userId identifiant de l'utilisateur, utilisé comme sujet du jeton
+	 * @param username nom d'utilisateur, ajouté en information (claim {@code username})
+	 * @return le jeton compact, à envoyer dans l'en-tête {@code Authorization: Bearer}
 	 */
 	public String generateToken(Long userId, String username) {
 		Date now = new Date();
@@ -57,17 +57,17 @@ public class JwtService {
 	}
 
 	/**
-	 * Lit l’identifiant de l’utilisateur dans un jeton. À appeler après {@link #isValid(String)}.
+	 * Lit l'identifiant de l'utilisateur dans un jeton. À appeler après {@link #isValid(String)}.
 	 *
 	 * @param token jeton compact
-	 * @return l’identifiant de l’utilisateur
+	 * @return l'identifiant de l'utilisateur
 	 */
 	public Long extractUserId(String token) {
 		return Long.valueOf(parseClaims(token).getSubject());
 	}
 
 	/**
-	 * Vérifie la signature et la date d’expiration d’un jeton.
+	 * Vérifie la signature et la date d'expiration d'un jeton.
 	 *
 	 * @param token jeton compact
 	 * @return {@code true} si le jeton est signé avec notre clé et non expiré ; {@code false} sinon

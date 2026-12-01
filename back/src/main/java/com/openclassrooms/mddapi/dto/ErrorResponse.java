@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Corps JSON homogène renvoyé par {@code GlobalExceptionHandler} en cas d’erreur.
+ * Corps JSON homogène renvoyé par {@code GlobalExceptionHandler} en cas d'erreur.
  * <p>
  * Exemple : {@code {"status":404,"code":"NOT_FOUND","message":"...","path":"/api/topics/99"}}.
  * </p>

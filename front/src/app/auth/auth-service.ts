@@ -31,8 +31,8 @@ export class AuthService {
 
   /**
    * Crée un compte puis ouvre la session.
-   * @param payload e-mail, nom d’utilisateur et mot de passe
-   * @returns la réponse de l’API (jeton et profil)
+   * @param payload e-mail, nom d'utilisateur et mot de passe
+   * @returns la réponse de l'API (jeton et profil)
    */
   register(payload: RegisterPayload): Observable<AuthResponse> {
     return this.http
@@ -41,9 +41,9 @@ export class AuthService {
   }
 
   /**
-   * Connecte l’utilisateur et conserve le jeton dans le navigateur.
-   * @param payload e-mail ou nom d’utilisateur, et mot de passe
-   * @returns la réponse de l’API (jeton et profil)
+   * Connecte l'utilisateur et conserve le jeton dans le navigateur.
+   * @param payload e-mail ou nom d'utilisateur, et mot de passe
+   * @returns la réponse de l'API (jeton et profil)
    */
   login(payload: LoginPayload): Observable<AuthResponse> {
     return this.http
@@ -52,7 +52,7 @@ export class AuthService {
   }
 
   /**
-   * Recharge le profil de l’utilisateur connecté et met à jour l’état partagé.
+   * Recharge le profil de l'utilisateur connecté et met à jour l'état partagé.
    * @returns le profil avec ses abonnements
    */
   me(): Observable<UserProfile> {
@@ -62,9 +62,9 @@ export class AuthService {
   }
 
   /**
-   * Modifie le profil et remplace le jeton par celui renvoyé (le nom d’utilisateur y figure).
+   * Modifie le profil et remplace le jeton par celui renvoyé (le nom d'utilisateur y figure).
    * @param payload nouvelles valeurs ; mot de passe vide = inchangé
-   * @returns la réponse de l’API (nouveau jeton et profil)
+   * @returns la réponse de l'API (nouveau jeton et profil)
    */
   updateProfile(payload: UpdateProfilePayload): Observable<AuthResponse> {
     return this.http
@@ -72,14 +72,14 @@ export class AuthService {
       .pipe(tap((res) => this.persist(res)));
   }
 
-  /** Efface le JWT et l’état utilisateur (sans navigation). */
+  /** Efface le JWT et l'état utilisateur (sans navigation). */
   clearSession(): void {
     localStorage.removeItem(TOKEN_KEY);
     this.tokenSignal.set(null);
     this.userSignal.set(null);
   }
 
-  /** Déconnecte l’utilisateur et le renvoie à l’accueil. */
+  /** Déconnecte l'utilisateur et le renvoie à l'accueil. */
   logout(): void {
     this.clearSession();
     void this.router.navigateByUrl('/');
@@ -95,14 +95,14 @@ export class AuthService {
     });
   }
 
-  /** Conserve le jeton (localStorage) et met à jour l’état de session. */
+  /** Conserve le jeton (localStorage) et met à jour l'état de session. */
   private persist(res: AuthResponse): void {
     localStorage.setItem(TOKEN_KEY, res.token);
     this.tokenSignal.set(res.token);
     this.userSignal.set(res.user);
   }
 
-  /** Lit le jeton conservé lors d’une visite précédente. */
+  /** Lit le jeton conservé lors d'une visite précédente. */
   private readToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }

@@ -14,7 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Thème informatique auquel un utilisateur peut s’abonner (table {@code topics}).
+ * Thème informatique auquel un utilisateur peut s'abonner (table {@code topics}).
  */
 @Entity
 @Table(name = "topics")

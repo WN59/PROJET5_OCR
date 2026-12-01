@@ -11,8 +11,8 @@ import java.util.stream.Collectors;
 /**
  * Règles métier liées aux thèmes.
  * <p>
- * Isolé du controller : la couche web ne parle qu’à ce service,
- * qui lui-même s’appuie sur {@link TopicRepository}.
+ * Isolé du controller : la couche web ne parle qu'à ce service,
+ * qui lui-même s'appuie sur {@link TopicRepository}.
  * </p>
  */
 @Service
@@ -26,9 +26,9 @@ public class TopicService {
 	}
 
 	/**
-	 * Récupère tous les thèmes et les mappe en DTO (pas d’entité JPA exposée).
+	 * Récupère tous les thèmes et les mappe en DTO (pas d'entité JPA exposée).
 	 *
-	 * @return liste de {@link TopicDto}, vide s’il n’y a aucun thème (jamais {@code null})
+	 * @return liste de {@link TopicDto}, vide s'il n'y a aucun thème (jamais {@code null})
 	 */
 	@Transactional(readOnly = true)
 	public List<TopicDto> findAll() {

@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Lecture et publication des commentaires d’un article.
+ * Lecture et publication des commentaires d'un article.
  */
 @Service
 public class CommentService {
@@ -41,11 +41,11 @@ public class CommentService {
 	}
 
 	/**
-	 * Liste les commentaires d’un article, du plus ancien au plus récent.
+	 * Liste les commentaires d'un article, du plus ancien au plus récent.
 	 *
-	 * @param postId identifiant de l’article
+	 * @param postId identifiant de l'article
 	 * @return les commentaires avec leur auteur
-	 * @throws ResourceNotFoundException si l’article n’existe pas
+	 * @throws ResourceNotFoundException si l'article n'existe pas
 	 */
 	@Transactional(readOnly = true)
 	public List<CommentDto> findByPostId(Long postId) {
@@ -56,14 +56,14 @@ public class CommentService {
 	}
 
 	/**
-	 * Publie un commentaire. L’auteur (utilisateur connecté) et la date sont fixés par le serveur ;
+	 * Publie un commentaire. L'auteur (utilisateur connecté) et la date sont fixés par le serveur ;
 	 * un commentaire porte toujours sur un article (pas de sous-commentaire).
 	 *
-	 * @param postId identifiant de l’article commenté
+	 * @param postId identifiant de l'article commenté
 	 * @param request contenu du commentaire
-	 * @param authentication authentification de l’auteur
+	 * @param authentication authentification de l'auteur
 	 * @return le commentaire créé
-	 * @throws ResourceNotFoundException si l’article n’existe pas
+	 * @throws ResourceNotFoundException si l'article n'existe pas
 	 */
 	@Transactional
 	public CommentDto create(Long postId, CreateCommentRequest request, Authentication authentication) {
@@ -80,7 +80,7 @@ public class CommentService {
 		Comment loaded = commentRepository.findByIdWithDetails(saved.getId())
 				.orElseThrow(() -> ResourceNotFoundException.of("Comment", saved.getId()));
 
-		log.info("Commentaire créé — commentId={}, postId={}, authorId={}",
+		log.info("Commentaire créé - commentId={}, postId={}, authorId={}",
 				loaded.getId(), postId, author.getId());
 		return CommentDto.fromEntity(loaded);
 	}
@@ -91,7 +91,7 @@ public class CommentService {
 		}
 	}
 
-	/** Recharge l’utilisateur connecté depuis la base pour l’utiliser dans la transaction courante. */
+	/** Recharge l'utilisateur connecté depuis la base pour l'utiliser dans la transaction courante. */
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())

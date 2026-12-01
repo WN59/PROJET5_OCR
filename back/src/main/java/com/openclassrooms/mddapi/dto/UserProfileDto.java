@@ -7,7 +7,7 @@ import lombok.Getter;
 import java.util.List;
 
 /**
- * Profil utilisateur exposé à l’API (sans mot de passe).
+ * Profil utilisateur exposé à l'API (sans mot de passe).
  */
 @Getter
 @AllArgsConstructor

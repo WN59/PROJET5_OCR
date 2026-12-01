@@ -10,7 +10,7 @@ import { PASSWORD_PATTERN } from '../password';
 
 
 /**
- * Écran d’inscription. Le mot de passe est vérifié avec la même règle que le back
+ * Écran d'inscription. Le mot de passe est vérifié avec la même règle que le back
  * (8 caractères minimum, chiffre, minuscule, majuscule, caractère spécial).
  */
 @Component({
@@ -35,7 +35,7 @@ export class Register {
     password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
   });
 
-  /** Valide le formulaire, crée le compte et ouvre le fil ; affiche le message de l’API en cas d’échec. */
+  /** Valide le formulaire, crée le compte et ouvre le fil ; affiche le message de l'API en cas d'échec. */
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
