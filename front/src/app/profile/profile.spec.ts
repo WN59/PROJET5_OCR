@@ -73,6 +73,17 @@ describe('Profile', () => {
     expect(auth.updateProfile).not.toHaveBeenCalled();
   });
 
+  it('refuses a new password over 72 bytes', async () => {
+    const fixture = await render();
+
+    typeInto(fixture.nativeElement, '#profile-password', 'Aa1!' + 'x'.repeat(69));
+    submitForm(fixture.nativeElement);
+    await fixture.whenStable();
+
+    expect(auth.updateProfile).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('trop long');
+  });
+
   it('shows the API error when saving fails', async () => {
     auth.updateProfile.mockReturnValue(
       throwError(() => new HttpErrorResponse({ status: 409, error: { message: "Ce nom d'utilisateur est déjà utilisé." } })),

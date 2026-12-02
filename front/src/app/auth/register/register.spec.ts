@@ -41,6 +41,19 @@ describe('Register', () => {
     },
   );
 
+  it.each(['Aa1!' + 'x'.repeat(69), 'Aa1!' + '€'.repeat(30)])(
+    'refuses a password over 72 bytes without calling the API',
+    async (password) => {
+      const fixture = await renderFilled(password);
+
+      submitForm(fixture.nativeElement);
+      await fixture.whenStable();
+
+      expect(auth.register).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('#register-password-hint').textContent).toContain('trop long');
+    },
+  );
+
   it('creates the account and opens the feed', async () => {
     auth.register.mockReturnValue(of({ token: 'jwt', type: 'Bearer', user: ALICE }));
     const fixture = await renderFilled('Password1!');
