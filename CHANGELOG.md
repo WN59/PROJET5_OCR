@@ -2,6 +2,13 @@
 
 Toutes les évolutions notables du projet MDD. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Corrections
+- Une URL inconnue de l'API répond 404 et un corps qui n'est pas du JSON répond 415 (500 auparavant).
+- Un mot de passe de plus de 72 octets (limite de BCrypt) est refusé avec un message clair, côté front et côté back (500 auparavant).
+- Typographie : apostrophes droites et suppression des tirets cadratins (#21).
+
 ## [1.0.0] - 2026-12-01
 
 Première version livrée du MVP MDD pour ORION.

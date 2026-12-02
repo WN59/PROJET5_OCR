@@ -20,7 +20,7 @@ Version **1.0.0** : voir le [CHANGELOG](CHANGELOG.md).
 | Fil | Lire les articles des thèmes suivis, du plus récent au plus ancien ou l'inverse |
 | Articles | Créer un article (thème, titre, contenu) ; consulter un article et ses commentaires ; commenter |
 
-Règle de mot de passe (front et back) : 8 caractères minimum, avec au moins un chiffre, une minuscule, une majuscule et un caractère spécial. Toutes les pages sont responsive (mobile et ordinateur).
+Règle de mot de passe (front et back) : 8 caractères minimum, avec au moins un chiffre, une minuscule, une majuscule et un caractère spécial ; 72 octets maximum (limite de BCrypt). Toutes les pages sont responsive (mobile et ordinateur).
 
 ## Architecture
 
@@ -157,7 +157,7 @@ Toutes les erreurs ont la même forme, produite par un gestionnaire unique (`Glo
 }
 ```
 
-Codes : `VALIDATION_ERROR` et `BAD_REQUEST` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `CONFLICT` (409), `INTERNAL_ERROR` (500), `DB_ERROR` (503).
+Codes : `VALIDATION_ERROR` et `BAD_REQUEST` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `CONFLICT` (409), `UNSUPPORTED_MEDIA_TYPE` (415), `INTERNAL_ERROR` (500), `DB_ERROR` (503).
 
 Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/README.md) (la requête « Login » enregistre le JWT automatiquement).
 
@@ -165,8 +165,8 @@ Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/REA
 
 | Niveau | Outils | Commande | Résultat |
 |--------|--------|----------|----------|
-| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 75 tests, couverture 95 % des lignes |
-| Front : unitaires (services, composants, guard, intercepteur) | Jest + jest-preset-angular | `cd front && npm test` | 62 tests |
+| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 81 tests, couverture 95 % des lignes |
+| Front : unitaires (services, composants, guard, intercepteur) | Jest + jest-preset-angular | `cd front && npm test` | 65 tests |
 | Front : couverture | Jest | `cd front && npm run test:coverage` | 94 % des lignes |
 | Parcours de bout en bout | Cypress | `cd front && npm run e2e` | 6 scénarios |
 
