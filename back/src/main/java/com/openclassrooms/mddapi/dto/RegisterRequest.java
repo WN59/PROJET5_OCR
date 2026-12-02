@@ -21,6 +21,11 @@ public class RegisterRequest {
 	/** Message d'erreur affiché quand le mot de passe ne respecte pas {@link #PASSWORD_REGEX}. */
 	public static final String PASSWORD_MESSAGE =
 			"Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
+	/** Taille maximale acceptée par BCrypt, en octets. */
+	public static final int PASSWORD_MAX_BYTES = 72;
+	/** Message d'erreur affiché quand le mot de passe dépasse {@link #PASSWORD_MAX_BYTES}. */
+	public static final String PASSWORD_TOO_LONG_MESSAGE =
+			"Le mot de passe est trop long (72 octets maximum ; un caractère accentué en compte plusieurs).";
 
 	@NotBlank(message = "L'e-mail est obligatoire.")
 	@Email(message = "L'e-mail n'est pas valide.")
@@ -33,5 +38,6 @@ public class RegisterRequest {
 
 	@NotBlank(message = "Le mot de passe est obligatoire.")
 	@Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE)
+	@MaxUtf8Bytes(value = PASSWORD_MAX_BYTES, message = PASSWORD_TOO_LONG_MESSAGE)
 	private String password;
 }

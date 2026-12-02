@@ -16,7 +16,7 @@ import { Header } from '../layout/header/header';
 import { Topic } from '../topics/topic';
 import { TopicService } from '../topics/topic-service';
 import { apiErrorMessage } from '../shared/api-error';
-import { PASSWORD_PATTERN } from '../auth/password';
+import { PASSWORD_PATTERN, passwordMaxBytes } from '../auth/password';
 
 
 /**
@@ -48,7 +48,7 @@ export class Profile implements OnInit {
   protected readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.pattern(PASSWORD_PATTERN)]],
+    password: ['', [Validators.pattern(PASSWORD_PATTERN), passwordMaxBytes]],
   });
 
   /** Charge le profil au premier affichage. */

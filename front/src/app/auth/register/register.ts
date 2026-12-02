@@ -6,7 +6,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth-service';
 import { apiErrorMessage } from '../../shared/api-error';
-import { PASSWORD_PATTERN } from '../password';
+import { PASSWORD_PATTERN, passwordMaxBytes } from '../password';
 
 
 /**
@@ -32,7 +32,7 @@ export class Register {
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     username: ['', [Validators.required, Validators.minLength(3)]],
-    password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
+    password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN), passwordMaxBytes]],
   });
 
   /** Valide le formulaire, crée le compte et ouvre le fil ; affiche le message de l'API en cas d'échec. */

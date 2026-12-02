@@ -182,4 +182,21 @@ class AuthControllerTest {
 				.andExpect(jsonPath("$.code").value("BAD_REQUEST"))
 				.andExpect(jsonPath("$.message").value("Requête incorrecte."));
 	}
+
+	/** 30 symboles euro de 3 octets : la limite se compte en octets, pas en caractères. */
+	@Test
+	void passwordLimitIsCountedInBytes() throws Exception {
+		String password = "Aa1!" + "€".repeat(30);
+
+		mockMvc.perform(post("/api/auth/register")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"email\":\"new@mdd.local\",\"username\":\"newbie\",\"password\":\"" + password + "\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value("password"));
+		mockMvc.perform(put("/api/auth/me")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"email\":\"new@mdd.local\",\"username\":\"newbie\",\"password\":\"" + password + "\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value("password"));
+	}
 }

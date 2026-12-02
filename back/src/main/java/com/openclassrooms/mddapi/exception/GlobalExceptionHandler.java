@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
@@ -136,6 +138,32 @@ public class GlobalExceptionHandler {
 			HttpRequestMethodNotSupportedException ex, WebRequest request) {
 		return build(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED",
 				"Méthode HTTP non supportée pour cette ressource.", request, null);
+	}
+
+	/**
+	 * URL inconnue → 404.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d'erreur JSON
+	 */
+	@ExceptionHandler(NoResourceFoundException.class)
+	public ResponseEntity<ErrorResponse> handleUnknownUrl(NoResourceFoundException ex, WebRequest request) {
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "Cette adresse n'existe pas.", request, null);
+	}
+
+	/**
+	 * Corps envoyé dans un format non géré (ex. {@code text/plain} au lieu de JSON) → 415.
+	 *
+	 * @param ex exception interceptée
+	 * @param request requête en cours (pour le chemin renvoyé)
+	 * @return la réponse d'erreur JSON
+	 */
+	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+	public ResponseEntity<ErrorResponse> handleUnsupportedMediaType(
+			HttpMediaTypeNotSupportedException ex, WebRequest request) {
+		return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE",
+				"Format de contenu non supporté : envoyez du JSON.", request, null);
 	}
 
 	/**
