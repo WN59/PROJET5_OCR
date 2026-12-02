@@ -2,11 +2,11 @@
 
 Toutes les évolutions notables du projet MDD. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.0.1] - 2026-12-02
 
 ### Corrections
-- Une URL inconnue de l'API répond 404 et un corps qui n'est pas du JSON répond 415 (500 auparavant).
-- Un mot de passe de plus de 72 octets (limite de BCrypt) est refusé avec un message clair, côté front et côté back (500 auparavant).
+- Une URL inconnue de l'API répond 404 et un corps qui n'est pas du JSON répond 415 (500 auparavant) (#22).
+- Un mot de passe de plus de 72 octets (limite de BCrypt) est refusé avec un message clair, côté front et côté back (500 auparavant) (#22).
 - Typographie : apostrophes droites et suppression des tirets cadratins (#21).
 
 ## [1.0.0] - 2026-12-01
@@ -40,4 +40,5 @@ Première version livrée du MVP MDD pour ORION.
 | 7 | Tests, revue technique et documentation | #18 |
 | 8 | Nettoyage, audit Lighthouse, préparation de la release | #20 |
 
+[1.0.1]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.0.1
 [1.0.0]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.0.0
