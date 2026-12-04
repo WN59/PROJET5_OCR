@@ -1,4 +1,4 @@
-package com.openclassrooms.mddapi.dto;
+package com.openclassrooms.mddapi.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,5 +15,5 @@ public class AuthResponse {
 	private final String token;
 	@Builder.Default
 	private final String type = "Bearer";
-	private final UserProfileDto user;
+	private final UserProfileResponse user;
 }

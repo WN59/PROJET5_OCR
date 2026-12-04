@@ -29,7 +29,7 @@ class GlobalExceptionHandlerTest {
 		@GetMapping("/boom/{kind}")
 		String boom(@PathVariable String kind) {
 			throw switch (kind) {
-				case "not-found" -> ResourceNotFoundException.of("Post", 99);
+				case "not-found" -> new ResourceNotFoundException("Article introuvable.");
 				case "conflict" -> new ConflictException("Déjà pris.");
 				case "unauthorized" -> new UnauthorizedException("Identifiants invalides.");
 				case "integrity" -> new DataIntegrityViolationException("Duplicate entry 'x' for key 'UK_secret'");
@@ -58,7 +58,7 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(get("/boom/not-found"))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
-				.andExpect(jsonPath("$.message").value("Post introuvable (id=99)."))
+				.andExpect(jsonPath("$.message").value("Article introuvable."))
 				.andExpect(jsonPath("$.path").value("/boom/not-found"));
 	}
 

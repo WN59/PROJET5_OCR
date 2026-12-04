@@ -115,9 +115,8 @@
 				<version>0.8.16</version>
 				<configuration>
 					<excludes>
-						<!-- Point d'entrée Spring Boot et données de démo : pas de logique métier à tester -->
+						<!-- Point d'entrée Spring Boot : pas de logique métier à tester -->
 						<exclude>com/openclassrooms/mddapi/MddApiApplication.class</exclude>
-						<exclude>com/openclassrooms/mddapi/config/DataInitializer*</exclude>
 					</excludes>
 				</configuration>
 				<executions>

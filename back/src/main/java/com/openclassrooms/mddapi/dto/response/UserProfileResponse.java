@@ -1,4 +1,4 @@
-package com.openclassrooms.mddapi.dto;
+package com.openclassrooms.mddapi.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,11 +12,11 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @Builder
-public class UserProfileDto {
+public class UserProfileResponse {
 
 	private final Long id;
 	private final String email;
 	private final String username;
 	/** Abonnements (minimal pour la page profil). */
-	private final List<TopicDto> subscriptions;
+	private final List<TopicResponse> subscriptions;
 }

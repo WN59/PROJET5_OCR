@@ -1,7 +1,6 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.CommentDto;
-import com.openclassrooms.mddapi.security.JwtAuthenticationFilter;
+import com.openclassrooms.mddapi.dto.response.CommentResponse;
 import com.openclassrooms.mddapi.security.SecurityConfig;
 import com.openclassrooms.mddapi.service.CommentService;
 import org.junit.jupiter.api.Test;
@@ -39,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		},
 		excludeFilters = @ComponentScan.Filter(
 				type = FilterType.ASSIGNABLE_TYPE,
-				classes = {SecurityConfig.class, JwtAuthenticationFilter.class}
+				classes = SecurityConfig.class
 		)
 )
 @AutoConfigureMockMvc(addFilters = false)
@@ -75,8 +74,8 @@ class CommentControllerTest {
 				.andExpect(jsonPath("$.content").value("Bravo"));
 	}
 
-	private static CommentDto sampleComment() {
-		return CommentDto.builder()
+	private static CommentResponse sampleComment() {
+		return CommentResponse.builder()
 				.id(1L)
 				.content("Bravo")
 				.postId(1L)

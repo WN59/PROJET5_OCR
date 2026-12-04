@@ -53,8 +53,6 @@ public class Subscription {
 	/** Date de création fixée par le serveur au premier enregistrement. */
 	@PrePersist
 	void onCreate() {
-		if (createdAt == null) {
-			createdAt = Instant.now();
-		}
+		createdAt = Instant.now();
 	}
 }

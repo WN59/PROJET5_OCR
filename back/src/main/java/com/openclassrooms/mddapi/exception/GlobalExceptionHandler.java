@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.exception;
 
-import com.openclassrooms.mddapi.dto.ErrorResponse;
-import com.openclassrooms.mddapi.dto.ErrorResponse.FieldErrorItem;
+import com.openclassrooms.mddapi.dto.response.ErrorResponse.FieldErrorItem;
+import com.openclassrooms.mddapi.dto.response.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 /**
  * Point unique de traduction des exceptions en réponses HTTP JSON.
  * <p>
- * Utilisation côté métier : {@code throw ResourceNotFoundException.of("Topic", id);}
+ * Utilisation côté métier : {@code throw new ResourceNotFoundException("Thème introuvable.");}
  * → le client reçoit un {@link ErrorResponse} avec {@code status=404}.
  * </p>
  */

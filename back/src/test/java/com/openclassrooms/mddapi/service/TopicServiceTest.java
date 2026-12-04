@@ -1,6 +1,6 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.TopicDto;
+import com.openclassrooms.mddapi.dto.response.TopicResponse;
 import com.openclassrooms.mddapi.entity.Topic;
 import com.openclassrooms.mddapi.repository.TopicRepository;
 import org.junit.jupiter.api.Test;
@@ -29,9 +29,9 @@ class TopicServiceTest {
 				Topic.builder().id(1L).name("Java").description("JVM").build(),
 				Topic.builder().id(2L).name("Angular").description("SPA").build()));
 
-		List<TopicDto> topics = topicService.findAll();
+		List<TopicResponse> topics = topicService.findAll();
 
-		assertThat(topics).extracting(TopicDto::getName).containsExactly("Java", "Angular");
+		assertThat(topics).extracting(TopicResponse::getName).containsExactly("Java", "Angular");
 		assertThat(topics.getFirst().getDescription()).isEqualTo("JVM");
 	}
 

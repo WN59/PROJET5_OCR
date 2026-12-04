@@ -1,7 +1,6 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.TopicDto;
-import com.openclassrooms.mddapi.security.JwtAuthenticationFilter;
+import com.openclassrooms.mddapi.dto.response.TopicResponse;
 import com.openclassrooms.mddapi.security.SecurityConfig;
 import com.openclassrooms.mddapi.service.SubscriptionService;
 import com.openclassrooms.mddapi.service.TopicService;
@@ -43,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		},
 		excludeFilters = @ComponentScan.Filter(
 				type = FilterType.ASSIGNABLE_TYPE,
-				classes = {SecurityConfig.class, JwtAuthenticationFilter.class}
+				classes = SecurityConfig.class
 		)
 )
 @AutoConfigureMockMvc(addFilters = false)
@@ -61,7 +60,7 @@ class TopicControllerTest {
 	@Test
 	void listTopics_returnsJsonArray() throws Exception {
 		when(topicService.findAll()).thenReturn(List.of(
-				TopicDto.builder().id(1L).name("Java").description("JVM").build()
+				TopicResponse.builder().id(1L).name("Java").description("JVM").build()
 		));
 
 		mockMvc.perform(get("/api/topics"))
@@ -73,7 +72,7 @@ class TopicControllerTest {
 	@Test
 	void subscribe_returnsCreatedTopic() throws Exception {
 		when(subscriptionService.subscribe(eq(1L), nullable(Authentication.class)))
-				.thenReturn(TopicDto.builder().id(1L).name("Java").description("JVM").build());
+				.thenReturn(TopicResponse.builder().id(1L).name("Java").description("JVM").build());
 
 		mockMvc.perform(post("/api/topics/1/subscribe"))
 				.andExpect(status().isCreated())

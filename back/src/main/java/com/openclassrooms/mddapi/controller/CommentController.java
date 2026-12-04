@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.CommentDto;
-import com.openclassrooms.mddapi.dto.CreateCommentRequest;
+import com.openclassrooms.mddapi.dto.request.CreateCommentRequest;
+import com.openclassrooms.mddapi.dto.response.CommentResponse;
 import com.openclassrooms.mddapi.service.CommentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -37,7 +37,7 @@ public class CommentController {
 	 * @return {@code 200} avec les commentaires ; {@code 404} si l'article n'existe pas
 	 */
 	@GetMapping
-	public ResponseEntity<List<CommentDto>> listComments(@PathVariable Long postId) {
+	public ResponseEntity<List<CommentResponse>> listComments(@PathVariable Long postId) {
 		return ResponseEntity.ok(commentService.findByPostId(postId));
 	}
 
@@ -51,7 +51,7 @@ public class CommentController {
 	 *         {@code 404} si l'article n'existe pas
 	 */
 	@PostMapping
-	public ResponseEntity<CommentDto> createComment(
+	public ResponseEntity<CommentResponse> createComment(
 			@PathVariable Long postId,
 			@Valid @RequestBody CreateCommentRequest request,
 			Authentication authentication

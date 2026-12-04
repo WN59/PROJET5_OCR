@@ -1,10 +1,10 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.AuthResponse;
-import com.openclassrooms.mddapi.dto.LoginRequest;
-import com.openclassrooms.mddapi.dto.RegisterRequest;
-import com.openclassrooms.mddapi.dto.UpdateProfileRequest;
-import com.openclassrooms.mddapi.dto.UserProfileDto;
+import com.openclassrooms.mddapi.dto.request.LoginRequest;
+import com.openclassrooms.mddapi.dto.request.RegisterRequest;
+import com.openclassrooms.mddapi.dto.request.UpdateProfileRequest;
+import com.openclassrooms.mddapi.dto.response.AuthResponse;
+import com.openclassrooms.mddapi.dto.response.UserProfileResponse;
 import com.openclassrooms.mddapi.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -61,7 +61,7 @@ public class AuthController {
 	 * @return {@code 200} avec le profil
 	 */
 	@GetMapping("/me")
-	public ResponseEntity<UserProfileDto> me(Authentication authentication) {
+	public ResponseEntity<UserProfileResponse> me(Authentication authentication) {
 		return ResponseEntity.ok(authService.me(authentication));
 	}
 

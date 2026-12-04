@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.CreatePostRequest;
-import com.openclassrooms.mddapi.dto.PostDto;
+import com.openclassrooms.mddapi.dto.request.CreatePostRequest;
+import com.openclassrooms.mddapi.dto.response.PostResponse;
 import com.openclassrooms.mddapi.entity.Post;
 import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.Topic;
@@ -67,12 +67,12 @@ class PostServiceTest {
 	}
 
 	@Test
-	void findAllMapsEveryPostToDto() {
+	void findAllMapsEveryPostToResponse() {
 		when(postRepository.findAllWithDetails()).thenReturn(List.of(post(1), post(2)));
 
-		List<PostDto> posts = postService.findAll();
+		List<PostResponse> posts = postService.findAll();
 
-		assertThat(posts).extracting(PostDto::getId).containsExactly(1L, 2L);
+		assertThat(posts).extracting(PostResponse::getId).containsExactly(1L, 2L);
 		assertThat(posts.getFirst().getTopicName()).isEqualTo("Java");
 		assertThat(posts.getFirst().getAuthorUsername()).isEqualTo("alice");
 	}
@@ -90,13 +90,13 @@ class PostServiceTest {
 
 		assertThatThrownBy(() -> postService.findById(99L))
 				.isInstanceOf(ResourceNotFoundException.class)
-				.hasMessageContaining("99");
+				.hasMessage("Article introuvable.");
 	}
 
 	@Test
 	void feedIsEmptyWithoutSubscriptions() {
 		when(userRepository.findById(1L)).thenReturn(Optional.of(alice));
-		when(subscriptionRepository.findByUser(alice)).thenReturn(List.of());
+		when(subscriptionRepository.findByUserWithTopic(alice)).thenReturn(List.of());
 
 		assertThat(postService.findFeed(auth, "desc")).isEmpty();
 		verify(postRepository, never()).findByTopicIdsOrderByCreatedAtDesc(anyCollection());
@@ -105,21 +105,21 @@ class PostServiceTest {
 	@Test
 	void feedDefaultsToMostRecentFirst() {
 		when(userRepository.findById(1L)).thenReturn(Optional.of(alice));
-		when(subscriptionRepository.findByUser(alice))
+		when(subscriptionRepository.findByUserWithTopic(alice))
 				.thenReturn(List.of(Subscription.builder().user(alice).topic(java).build()));
 		when(postRepository.findByTopicIdsOrderByCreatedAtDesc(List.of(3L))).thenReturn(List.of(post(2), post(1)));
 
-		assertThat(postService.findFeed(auth, null)).extracting(PostDto::getId).containsExactly(2L, 1L);
+		assertThat(postService.findFeed(auth, null)).extracting(PostResponse::getId).containsExactly(2L, 1L);
 	}
 
 	@Test
 	void feedCanBeSortedOldestFirst() {
 		when(userRepository.findById(1L)).thenReturn(Optional.of(alice));
-		when(subscriptionRepository.findByUser(alice))
+		when(subscriptionRepository.findByUserWithTopic(alice))
 				.thenReturn(List.of(Subscription.builder().user(alice).topic(java).build()));
 		when(postRepository.findByTopicIdsOrderByCreatedAtAsc(List.of(3L))).thenReturn(List.of(post(1), post(2)));
 
-		assertThat(postService.findFeed(auth, " ASC ")).extracting(PostDto::getId).containsExactly(1L, 2L);
+		assertThat(postService.findFeed(auth, " ASC ")).extracting(PostResponse::getId).containsExactly(1L, 2L);
 	}
 
 	@Test
@@ -135,9 +135,8 @@ class PostServiceTest {
 			saved.setId(10L);
 			return saved;
 		});
-		when(postRepository.findByIdWithDetails(10L)).thenAnswer(inv -> Optional.of(post(10)));
 
-		PostDto created = postService.create(request, auth);
+		PostResponse created = postService.create(request, auth);
 
 		ArgumentCaptor<Post> saved = ArgumentCaptor.forClass(Post.class);
 		verify(postRepository).save(saved.capture());
@@ -145,6 +144,8 @@ class PostServiceTest {
 		assertThat(saved.getValue().getContent()).isEqualTo("Mon contenu");
 		assertThat(saved.getValue().getAuthor()).isSameAs(alice);
 		assertThat(created.getId()).isEqualTo(10L);
+		assertThat(created.getAuthorUsername()).isEqualTo("alice");
+		assertThat(created.getTopicName()).isEqualTo("Java");
 	}
 
 	@Test

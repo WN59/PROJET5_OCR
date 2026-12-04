@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.CreatePostRequest;
-import com.openclassrooms.mddapi.dto.PostDto;
+import com.openclassrooms.mddapi.dto.request.CreatePostRequest;
+import com.openclassrooms.mddapi.dto.response.PostResponse;
 import com.openclassrooms.mddapi.entity.Post;
 import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.Topic;
@@ -52,9 +52,9 @@ public class PostService {
 	 * @return les articles (liste vide s'il n'y en a aucun)
 	 */
 	@Transactional(readOnly = true)
-	public List<PostDto> findAll() {
+	public List<PostResponse> findAll() {
 		return postRepository.findAllWithDetails().stream()
-				.map(PostDto::fromEntity)
+				.map(PostResponse::fromEntity)
 				.toList();
 	}
 
@@ -66,10 +66,10 @@ public class PostService {
 	 * @throws ResourceNotFoundException si l'article n'existe pas
 	 */
 	@Transactional(readOnly = true)
-	public PostDto findById(Long id) {
+	public PostResponse findById(Long id) {
 		return postRepository.findByIdWithDetails(id)
-				.map(PostDto::fromEntity)
-				.orElseThrow(() -> ResourceNotFoundException.of("Post", id));
+				.map(PostResponse::fromEntity)
+				.orElseThrow(() -> new ResourceNotFoundException("Article introuvable."));
 	}
 
 	/**
@@ -81,9 +81,9 @@ public class PostService {
 	 * @return les articles des thèmes suivis ; liste vide sans abonnement
 	 */
 	@Transactional(readOnly = true)
-	public List<PostDto> findFeed(Authentication authentication, String sort) {
+	public List<PostResponse> findFeed(Authentication authentication, String sort) {
 		User user = requireManagedUser(authentication);
-		List<Long> topicIds = subscriptionRepository.findByUser(user).stream()
+		List<Long> topicIds = subscriptionRepository.findByUserWithTopic(user).stream()
 				.map(Subscription::getTopic)
 				.map(Topic::getId)
 				.toList();
@@ -100,7 +100,7 @@ public class PostService {
 		log.debug("Feed - userId={}, topics={}, posts={}, sort={}",
 				user.getId(), topicIds.size(), posts.size(), ascending ? "asc" : "desc");
 
-		return posts.stream().map(PostDto::fromEntity).toList();
+		return posts.stream().map(PostResponse::fromEntity).toList();
 	}
 
 	/**
@@ -112,10 +112,10 @@ public class PostService {
 	 * @throws ResourceNotFoundException si le thème n'existe pas
 	 */
 	@Transactional
-	public PostDto create(CreatePostRequest request, Authentication authentication) {
+	public PostResponse create(CreatePostRequest request, Authentication authentication) {
 		User author = requireManagedUser(authentication);
 		Topic topic = topicRepository.findById(request.getTopicId())
-				.orElseThrow(() -> ResourceNotFoundException.of("Topic", request.getTopicId()));
+				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
 		Post post = postRepository.save(Post.builder()
 				.title(request.getTitle().trim())
@@ -124,18 +124,16 @@ public class PostService {
 				.author(author)
 				.build());
 
-		Post loaded = postRepository.findByIdWithDetails(post.getId())
-				.orElseThrow(() -> ResourceNotFoundException.of("Post", post.getId()));
-
+		// Auteur et thème sont déjà chargés, la date est remplie par @PrePersist : pas besoin de relire la base.
 		log.info("Article créé - postId={}, authorId={}, topicId={}",
-				loaded.getId(), author.getId(), topic.getId());
-		return PostDto.fromEntity(loaded);
+				post.getId(), author.getId(), topic.getId());
+		return PostResponse.fromEntity(post);
 	}
 
 	/** Recharge l'utilisateur connecté depuis la base pour l'utiliser dans la transaction courante. */
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())
-				.orElseThrow(() -> ResourceNotFoundException.of("User", principal.getId()));
+				.orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
 	}
 }

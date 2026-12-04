@@ -1,4 +1,4 @@
-package com.openclassrooms.mddapi.dto;
+package com.openclassrooms.mddapi.dto.response;
 
 import com.openclassrooms.mddapi.entity.Post;
 import lombok.AllArgsConstructor;
@@ -15,7 +15,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PostDto {
+public class PostResponse {
 
 	private Long id;
 	private String title;
@@ -32,8 +32,8 @@ public class PostDto {
 	 * @param post article issu du repository
 	 * @return le DTO prêt à être sérialisé en JSON
 	 */
-	public static PostDto fromEntity(Post post) {
-		return PostDto.builder()
+	public static PostResponse fromEntity(Post post) {
+		return PostResponse.builder()
 				.id(post.getId())
 				.title(post.getTitle())
 				.content(post.getContent())

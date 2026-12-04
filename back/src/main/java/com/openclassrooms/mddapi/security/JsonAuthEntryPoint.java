@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.security;
 
 import tools.jackson.databind.ObjectMapper;
-import com.openclassrooms.mddapi.dto.ErrorResponse;
+import com.openclassrooms.mddapi.dto.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;

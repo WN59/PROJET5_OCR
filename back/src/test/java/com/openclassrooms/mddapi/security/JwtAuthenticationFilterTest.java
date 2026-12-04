@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class JwtAuthenticationFilterTest {
@@ -27,7 +28,6 @@ class JwtAuthenticationFilterTest {
 	@Test
 	void validToken_authenticatesUser() throws Exception {
 		User user = User.builder().id(1L).username("alice").passwordHash("hash").build();
-		when(jwtService.isValid("good")).thenReturn(true);
 		when(jwtService.extractUserId("good")).thenReturn(1L);
 		when(userDetailsService.loadUserById(1L)).thenReturn(new MddUserDetails(user));
 
@@ -40,7 +40,6 @@ class JwtAuthenticationFilterTest {
 
 	@Test
 	void validTokenForDeletedUser_staysAnonymousAndContinuesChain() throws Exception {
-		when(jwtService.isValid("orphan")).thenReturn(true);
 		when(jwtService.extractUserId("orphan")).thenReturn(99L);
 		when(userDetailsService.loadUserById(99L)).thenThrow(new UsernameNotFoundException("gone"));
 
@@ -53,13 +52,23 @@ class JwtAuthenticationFilterTest {
 
 	@Test
 	void invalidToken_staysAnonymous() throws Exception {
-		when(jwtService.isValid("bad")).thenReturn(false);
+		when(jwtService.extractUserId("bad")).thenReturn(null);
 
 		MockFilterChain chain = new MockFilterChain();
 		filter.doFilter(requestWithBearer("bad"), new MockHttpServletResponse(), chain);
 
 		assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
 		assertThat(chain.getRequest()).isNotNull();
+	}
+
+	@Test
+	void requestWithoutBearerHeader_staysAnonymousWithoutReadingToken() throws Exception {
+		MockFilterChain chain = new MockFilterChain();
+		filter.doFilter(new MockHttpServletRequest("GET", "/api/topics"), new MockHttpServletResponse(), chain);
+
+		assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+		assertThat(chain.getRequest()).isNotNull();
+		verifyNoInteractions(jwtService);
 	}
 
 	private static MockHttpServletRequest requestWithBearer(String token) {

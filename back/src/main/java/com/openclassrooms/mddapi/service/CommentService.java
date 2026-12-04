@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.CommentDto;
-import com.openclassrooms.mddapi.dto.CreateCommentRequest;
+import com.openclassrooms.mddapi.dto.request.CreateCommentRequest;
+import com.openclassrooms.mddapi.dto.response.CommentResponse;
 import com.openclassrooms.mddapi.entity.Comment;
 import com.openclassrooms.mddapi.entity.Post;
 import com.openclassrooms.mddapi.entity.User;
@@ -48,10 +48,10 @@ public class CommentService {
 	 * @throws ResourceNotFoundException si l'article n'existe pas
 	 */
 	@Transactional(readOnly = true)
-	public List<CommentDto> findByPostId(Long postId) {
+	public List<CommentResponse> findByPostId(Long postId) {
 		ensurePostExists(postId);
 		return commentRepository.findByPostIdWithAuthor(postId).stream()
-				.map(CommentDto::fromEntity)
+				.map(CommentResponse::fromEntity)
 				.toList();
 	}
 
@@ -66,9 +66,9 @@ public class CommentService {
 	 * @throws ResourceNotFoundException si l'article n'existe pas
 	 */
 	@Transactional
-	public CommentDto create(Long postId, CreateCommentRequest request, Authentication authentication) {
+	public CommentResponse create(Long postId, CreateCommentRequest request, Authentication authentication) {
 		Post post = postRepository.findById(postId)
-				.orElseThrow(() -> ResourceNotFoundException.of("Post", postId));
+				.orElseThrow(() -> new ResourceNotFoundException("Article introuvable."));
 		User author = requireManagedUser(authentication);
 
 		Comment saved = commentRepository.save(Comment.builder()
@@ -77,17 +77,15 @@ public class CommentService {
 				.author(author)
 				.build());
 
-		Comment loaded = commentRepository.findByIdWithDetails(saved.getId())
-				.orElseThrow(() -> ResourceNotFoundException.of("Comment", saved.getId()));
-
+		// Article et auteur sont déjà chargés, la date est remplie par @PrePersist : pas besoin de relire la base.
 		log.info("Commentaire créé - commentId={}, postId={}, authorId={}",
-				loaded.getId(), postId, author.getId());
-		return CommentDto.fromEntity(loaded);
+				saved.getId(), postId, author.getId());
+		return CommentResponse.fromEntity(saved);
 	}
 
 	private void ensurePostExists(Long postId) {
 		if (!postRepository.existsById(postId)) {
-			throw ResourceNotFoundException.of("Post", postId);
+			throw new ResourceNotFoundException("Article introuvable.");
 		}
 	}
 
@@ -95,6 +93,6 @@ public class CommentService {
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())
-				.orElseThrow(() -> ResourceNotFoundException.of("User", principal.getId()));
+				.orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
 	}
 }
