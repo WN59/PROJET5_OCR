@@ -41,8 +41,8 @@ describe('Register', () => {
     },
   );
 
-  it.each(['Aa1!' + 'x'.repeat(69), 'Aa1!' + '€'.repeat(30)])(
-    'refuses a password over 72 bytes without calling the API',
+  it.each(['Aa1!' + 'x'.repeat(69), 'Motdepassé1!'])(
+    'refuses a password over 72 characters or with an accent without calling the API',
     async (password) => {
       const fixture = await renderFilled(password);
 
@@ -50,7 +50,7 @@ describe('Register', () => {
       await fixture.whenStable();
 
       expect(auth.register).not.toHaveBeenCalled();
-      expect(fixture.nativeElement.querySelector('#register-password-hint').textContent).toContain('trop long');
+      expect(fixture.nativeElement.querySelector('#register-password-hint').textContent).toContain('72 caractères');
     },
   );
 

@@ -93,10 +93,10 @@ describe('PostDetail', () => {
 
   it('shows the API message when the post does not exist', async () => {
     postService.getById.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 404, error: { message: 'Post introuvable (id=7).' } })),
+      throwError(() => new HttpErrorResponse({ status: 404, error: { message: 'Article introuvable.' } })),
     );
     const fixture = await render();
 
-    expect(fixture.nativeElement.textContent).toContain('Post introuvable (id=7).');
+    expect(fixture.nativeElement.textContent).toContain('Article introuvable.');
   });
 });

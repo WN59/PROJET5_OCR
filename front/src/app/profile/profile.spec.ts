@@ -73,7 +73,7 @@ describe('Profile', () => {
     expect(auth.updateProfile).not.toHaveBeenCalled();
   });
 
-  it('refuses a new password over 72 bytes', async () => {
+  it('refuses a new password over 72 characters', async () => {
     const fixture = await render();
 
     typeInto(fixture.nativeElement, '#profile-password', 'Aa1!' + 'x'.repeat(69));
@@ -81,7 +81,7 @@ describe('Profile', () => {
     await fixture.whenStable();
 
     expect(auth.updateProfile).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('trop long');
+    expect(fixture.nativeElement.textContent).toContain('72 caractères');
   });
 
   it('shows the API error when saving fails', async () => {
