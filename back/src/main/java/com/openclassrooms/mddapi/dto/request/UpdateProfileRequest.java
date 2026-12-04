@@ -1,4 +1,4 @@
-package com.openclassrooms.mddapi.dto;
+package com.openclassrooms.mddapi.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -26,7 +26,6 @@ public class UpdateProfileRequest {
 	private String username;
 
 	/** Si vide ou null, le mot de passe actuel est conservé ; sinon même règle qu'à l'inscription. */
-	@MaxUtf8Bytes(value = RegisterRequest.PASSWORD_MAX_BYTES, message = RegisterRequest.PASSWORD_TOO_LONG_MESSAGE)
 	@Pattern(regexp = "^$|" + RegisterRequest.PASSWORD_REGEX, message = RegisterRequest.PASSWORD_MESSAGE)
 	private String password;
 }

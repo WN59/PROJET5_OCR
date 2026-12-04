@@ -1,6 +1,6 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.TopicDto;
+import com.openclassrooms.mddapi.dto.response.TopicResponse;
 import com.openclassrooms.mddapi.entity.Topic;
 import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
@@ -21,8 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Abonnement de bout en bout sur une base H2 réelle : vérifie que la ligne est bien enregistrée.
  * Les cas d'erreur sont testés en isolation dans {@link SubscriptionServiceTest}.
+ * Les données de démo ne sont pas chargées ici ({@code spring.sql.init.mode=never}) : le test crée ses propres lignes.
  */
-@DataJpaTest
+@DataJpaTest(properties = "spring.sql.init.mode=never")
 @Import(SubscriptionService.class)
 @TestPropertySource(properties = {
 		"spring.jpa.hibernate.ddl-auto=create-drop",
@@ -66,7 +67,7 @@ class SubscriptionServiceJpaTest {
 				new MddUserDetails(user).getAuthorities()
 		);
 
-		TopicDto dto = subscriptionService.subscribe(topic.getId(), auth);
+		TopicResponse dto = subscriptionService.subscribe(topic.getId(), auth);
 
 		assertThat(dto.getId()).isEqualTo(topic.getId());
 		assertThat(subscriptionRepository.existsByUserAndTopic(user, topic)).isTrue();

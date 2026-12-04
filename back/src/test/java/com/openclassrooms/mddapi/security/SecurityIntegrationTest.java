@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Chaîne de sécurité complète (filtre JWT, règles d'accès, réponses JSON 401) sur l'application réelle,
- * base H2 peuplée par le jeu de démonstration.
+ * base H2 peuplée par le script de démonstration {@code database/02-data.sql}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -79,7 +79,7 @@ class SecurityIntegrationTest {
 				.andExpect(status().isUnsupportedMediaType());
 	}
 
-	/** BCrypt accepte 72 octets au maximum : la limite passe, au-delà la validation refuse. */
+	/** BCrypt lit 72 octets au maximum : 72 caractères ASCII passent, au-delà la validation refuse. */
 	@Test
 	void registerAcceptsPasswordUpToBcryptLimit() throws Exception {
 		mockMvc.perform(register("limit72", "Aa1!" + "x".repeat(68)))

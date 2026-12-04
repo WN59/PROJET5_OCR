@@ -10,7 +10,8 @@ import java.util.List;
 
 /**
  * Adaptateur {@link User} → {@link UserDetails} : représente l'utilisateur connecté dans Spring Security.
- * Tous les comptes ont le rôle {@code ROLE_USER} et sont toujours actifs (pas de verrouillage dans le MVP).
+ * Tous les comptes ont le rôle {@code ROLE_USER} et sont toujours actifs : les méthodes
+ * {@code isEnabled()}, {@code isAccountNonLocked()}, etc. gardent leur valeur par défaut ({@code true}).
  */
 public class MddUserDetails implements UserDetails {
 
@@ -57,25 +58,5 @@ public class MddUserDetails implements UserDetails {
 	@Override
 	public String getUsername() {
 		return user.getUsername();
-	}
-
-	@Override
-	public boolean isAccountNonExpired() {
-		return true;
-	}
-
-	@Override
-	public boolean isAccountNonLocked() {
-		return true;
-	}
-
-	@Override
-	public boolean isCredentialsNonExpired() {
-		return true;
-	}
-
-	@Override
-	public boolean isEnabled() {
-		return true;
 	}
 }

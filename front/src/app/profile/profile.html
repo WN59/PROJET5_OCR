@@ -44,11 +44,7 @@
             />
             @if (form.controls.password.touched && form.controls.password.hasError('pattern')) {
               <p class="error" role="alert">
-                8+ caractères, majuscule, minuscule, chiffre et caractère spécial.
-              </p>
-            } @else if (form.controls.password.touched && form.controls.password.hasError('passwordTooLong')) {
-              <p class="error" role="alert">
-                Mot de passe trop long (72 caractères maximum, moins avec des accents).
+                8 à 72 caractères sans accent ni espace : majuscule, minuscule, chiffre et caractère spécial.
               </p>
             }
           </div>

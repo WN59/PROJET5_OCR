@@ -1,4 +1,4 @@
-package com.openclassrooms.mddapi.dto;
+package com.openclassrooms.mddapi.dto.response;
 
 import com.openclassrooms.mddapi.entity.Comment;
 import lombok.AllArgsConstructor;
@@ -15,7 +15,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CommentDto {
+public class CommentResponse {
 
 	private Long id;
 	private String content;
@@ -30,8 +30,8 @@ public class CommentDto {
 	 * @param comment commentaire issu du repository
 	 * @return le DTO prêt à être sérialisé en JSON
 	 */
-	public static CommentDto fromEntity(Comment comment) {
-		return CommentDto.builder()
+	public static CommentResponse fromEntity(Comment comment) {
+		return CommentResponse.builder()
 				.id(comment.getId())
 				.content(comment.getContent())
 				.postId(comment.getPost().getId())

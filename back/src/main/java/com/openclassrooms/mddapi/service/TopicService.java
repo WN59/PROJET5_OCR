@@ -1,6 +1,6 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.TopicDto;
+import com.openclassrooms.mddapi.dto.response.TopicResponse;
 import com.openclassrooms.mddapi.repository.TopicRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,12 +28,12 @@ public class TopicService {
 	/**
 	 * Récupère tous les thèmes et les mappe en DTO (pas d'entité JPA exposée).
 	 *
-	 * @return liste de {@link TopicDto}, vide s'il n'y a aucun thème (jamais {@code null})
+	 * @return liste de {@link TopicResponse}, vide s'il n'y a aucun thème (jamais {@code null})
 	 */
 	@Transactional(readOnly = true)
-	public List<TopicDto> findAll() {
+	public List<TopicResponse> findAll() {
 		return topicRepository.findAll().stream()
-				.map(TopicDto::fromEntity)
+				.map(TopicResponse::fromEntity)
 				.collect(Collectors.toList());
 	}
 }

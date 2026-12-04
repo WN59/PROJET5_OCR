@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.CommentDto;
-import com.openclassrooms.mddapi.dto.CreateCommentRequest;
+import com.openclassrooms.mddapi.dto.request.CreateCommentRequest;
+import com.openclassrooms.mddapi.dto.response.CommentResponse;
 import com.openclassrooms.mddapi.entity.Comment;
 import com.openclassrooms.mddapi.entity.Post;
 import com.openclassrooms.mddapi.entity.Topic;
@@ -66,7 +66,7 @@ class CommentServiceTest {
 		when(postRepository.existsById(7L)).thenReturn(true);
 		when(commentRepository.findByPostIdWithAuthor(7L)).thenReturn(List.of(comment));
 
-		List<CommentDto> comments = commentService.findByPostId(7L);
+		List<CommentResponse> comments = commentService.findByPostId(7L);
 
 		assertThat(comments).singleElement().satisfies(c -> {
 			assertThat(c.getContent()).isEqualTo("Bravo");
@@ -93,10 +93,8 @@ class CommentServiceTest {
 			saved.setId(11L);
 			return saved;
 		});
-		when(commentRepository.findByIdWithDetails(11L)).thenAnswer(inv ->
-				Optional.of(Comment.builder().id(11L).content("Merci !").post(post).author(bob).build()));
 
-		CommentDto created = commentService.create(7L, request, auth);
+		CommentResponse created = commentService.create(7L, request, auth);
 
 		ArgumentCaptor<Comment> saved = ArgumentCaptor.forClass(Comment.class);
 		verify(commentRepository).save(saved.capture());
@@ -104,6 +102,8 @@ class CommentServiceTest {
 		assertThat(saved.getValue().getAuthor()).isSameAs(bob);
 		assertThat(saved.getValue().getPost()).isSameAs(post);
 		assertThat(created.getId()).isEqualTo(11L);
+		assertThat(created.getAuthorUsername()).isEqualTo("bob");
+		assertThat(created.getPostId()).isEqualTo(post.getId());
 	}
 
 	@Test

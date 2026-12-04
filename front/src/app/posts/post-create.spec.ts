@@ -72,7 +72,7 @@ describe('PostCreate', () => {
 
   it('shows the API error when publishing fails', async () => {
     postService.create.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 404, error: { message: 'Topic introuvable (id=2).' } })),
+      throwError(() => new HttpErrorResponse({ status: 404, error: { message: 'Thème introuvable.' } })),
     );
     const fixture = await render();
 
@@ -81,7 +81,7 @@ describe('PostCreate', () => {
     submitForm(fixture.nativeElement);
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.textContent).toContain('Topic introuvable (id=2).');
+    expect(fixture.nativeElement.textContent).toContain('Thème introuvable.');
   });
 
   it('shows an error when topics cannot be loaded', async () => {

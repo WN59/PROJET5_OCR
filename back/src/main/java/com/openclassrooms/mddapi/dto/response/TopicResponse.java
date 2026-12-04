@@ -1,4 +1,4 @@
-package com.openclassrooms.mddapi.dto;
+package com.openclassrooms.mddapi.dto.response;
 
 import com.openclassrooms.mddapi.entity.Topic;
 import lombok.AllArgsConstructor;
@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class TopicDto {
+public class TopicResponse {
 
 	private Long id;
 	private String name;
@@ -29,8 +29,8 @@ public class TopicDto {
 	 * @param topic entité issue du repository (non {@code null})
 	 * @return DTO prêt à être sérialisé en JSON
 	 */
-	public static TopicDto fromEntity(Topic topic) {
-		return TopicDto.builder()
+	public static TopicResponse fromEntity(Topic topic) {
+		return TopicResponse.builder()
 				.id(topic.getId())
 				.name(topic.getName())
 				.description(topic.getDescription())

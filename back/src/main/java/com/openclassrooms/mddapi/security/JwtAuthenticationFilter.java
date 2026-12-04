@@ -9,8 +9,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -20,8 +18,8 @@ import java.io.IOException;
  * si le jeton est valide, authentifie l'utilisateur dans le {@code SecurityContext}.
  * Sans jeton valide, la requête continue en anonyme : les règles de {@link SecurityConfig}
  * décident ensuite de l'accès (401 sur les routes protégées).
+ * Instancié par {@link SecurityConfig} (pas de {@code @Component}) pour ne tourner que dans la chaîne Spring Security.
  */
-@Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 	private final JwtService jwtService;
@@ -43,31 +41,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 			FilterChain filterChain
 	) throws ServletException, IOException {
 		String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-		if (header == null || !header.startsWith("Bearer ")) {
-			filterChain.doFilter(request, response);
-			return;
-		}
-
-		String token = header.substring(7);
-		if (jwtService.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-			Long userId = jwtService.extractUserId(token);
-			UserDetails userDetails;
-			try {
-				userDetails = userDetailsService.loadUserById(userId);
-			} catch (UsernameNotFoundException ex) {
-				// Jeton valide mais compte supprimé : on reste anonyme → 401 JSON via l'entry point.
-				filterChain.doFilter(request, response);
-				return;
+		if (header != null && header.startsWith("Bearer ")) {
+			Long userId = jwtService.extractUserId(header.substring(7));
+			if (userId != null) {
+				authenticate(userId);
 			}
-			UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-					userDetails,
-					null,
-					userDetails.getAuthorities()
-			);
-			authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-			SecurityContextHolder.getContext().setAuthentication(authentication);
 		}
-
 		filterChain.doFilter(request, response);
+	}
+
+	/** Place l'utilisateur dans le {@code SecurityContext} ; compte supprimé entre-temps : on reste anonyme (401). */
+	private void authenticate(Long userId) {
+		try {
+			UserDetails userDetails = userDetailsService.loadUserById(userId);
+			SecurityContextHolder.getContext().setAuthentication(
+					UsernamePasswordAuthenticationToken.authenticated(userDetails, null, userDetails.getAuthorities())
+			);
+		} catch (UsernameNotFoundException ex) {
+			// Jeton valide mais compte supprimé : pas d'authentification, l'entry point renverra 401.
+		}
 	}
 }

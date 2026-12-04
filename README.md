@@ -20,7 +20,7 @@ Version **1.0.1** : voir le [CHANGELOG](CHANGELOG.md).
 | Fil | Lire les articles des thèmes suivis, du plus récent au plus ancien ou l'inverse |
 | Articles | Créer un article (thème, titre, contenu) ; consulter un article et ses commentaires ; commenter |
 
-Règle de mot de passe (front et back) : 8 caractères minimum, avec au moins un chiffre, une minuscule, une majuscule et un caractère spécial ; 72 octets maximum (limite de BCrypt). Toutes les pages sont responsive (mobile et ordinateur).
+Règle de mot de passe (front et back) : de 8 à 72 caractères sans accent ni espace (72 : limite de BCrypt), avec au moins un chiffre, une minuscule, une majuscule et un caractère spécial. Toutes les pages sont responsive (mobile et ordinateur).
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Navigateur ── Angular SPA (:4200) ──/api──▶ API REST Spring Boot (
 
 - **Back** (`back/`) : architecture en couches. Les contrôleurs exposent le contrat HTTP, les services portent les règles métier et les transactions, les repositories Spring Data gèrent la persistance. Les entités ne sortent jamais de l'API : réponses en DTO. Toutes les erreurs passent par un `GlobalExceptionHandler` unique qui renvoie un JSON homogène (`status`, `code`, `message`, `path`, `errors`).
 - **Front** (`front/`) : un dossier par fonctionnalité (`auth`, `feed`, `topics`, `posts`, `profile`, `layout`). Composants standalone en `OnPush`, état en signals, formulaires réactifs, routes chargées à la demande, `authGuard` et `authInterceptor`.
-- **Sécurité** : JWT HS256 sans session serveur. Seuls l'inscription, la connexion et la liste des thèmes sont publiques ; le reste de `/api/**` exige `Authorization: Bearer <jwt>`. Les 401/403 sont renvoyés en JSON.
+- **Sécurité** : JWT HS256 sans session serveur. Seuls l'inscription, la connexion et la liste des thèmes sont publiques ; le reste de `/api/**` exige `Authorization: Bearer <jwt>`. Les 401 sont renvoyés en JSON.
 
 Détails et justification des choix : [`docs/Justificatif_choix_techniques.pdf`](docs/Justificatif_choix_techniques.pdf).
 
@@ -69,18 +69,20 @@ npm start                     # proxy /api → http://localhost:8080
 
 ### Données de démonstration
 
-Au premier démarrage sur une base vide, l'API crée 4 utilisateurs, 6 thèmes (Java, Angular, DevOps, Sécurité, Base de données, Soft skills), 10 articles et 10 commentaires. Chaque utilisateur a des abonnements différents, donc un fil différent.
+La base est créée par deux scripts SQL du dossier `database/`, que l'image MySQL exécute d'elle-même au premier `docker compose up` (volume vide) :
+
+- `01-schema.sql` crée les tables. L'API ne les modifie jamais : au démarrage, Hibernate vérifie seulement qu'elles correspondent aux entités (`ddl-auto=validate`) et refuse de démarrer sinon.
+- `02-data.sql` insère 4 utilisateurs, 6 thèmes (Java, Angular, DevOps, Sécurité, Base de données, Soft skills), 10 articles et 10 commentaires. Chaque utilisateur a des abonnements différents, donc un fil différent. Les tests du back rejouent ce même fichier sur H2.
 
 | Utilisateur | Mot de passe |
 |-------------|--------------|
 | `alice`, `bob`, `charlie`, `diana` | `Password1!` |
 
-Pour repartir d'une base vide et rejouer le jeu de données :
+Pour repartir d'une base vide et rejouer les scripts (efface toutes les données locales) :
 
 ```bash
 docker compose down -v
 docker compose up -d
-# puis relancer le back
 ```
 
 ### Configuration
@@ -153,11 +155,11 @@ Toutes les erreurs ont la même forme, produite par un gestionnaire unique (`Glo
   "code": "VALIDATION_ERROR",
   "message": "La requête contient des données invalides.",
   "path": "/api/auth/register",
-  "errors": [{ "field": "password", "message": "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial." }]
+  "errors": [{ "field": "password", "message": "Le mot de passe doit contenir de 8 à 72 caractères sans accent ni espace, dont une majuscule, une minuscule, un chiffre et un caractère spécial." }]
 }
 ```
 
-Codes : `VALIDATION_ERROR` et `BAD_REQUEST` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `CONFLICT` (409), `UNSUPPORTED_MEDIA_TYPE` (415), `INTERNAL_ERROR` (500), `DB_ERROR` (503).
+Codes : `VALIDATION_ERROR` et `BAD_REQUEST` (400), `UNAUTHORIZED` (401), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `CONFLICT` (409), `UNSUPPORTED_MEDIA_TYPE` (415), `INTERNAL_ERROR` (500), `DB_ERROR` (503).
 
 Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/README.md) (la requête « Login » enregistre le JWT automatiquement).
 
@@ -165,7 +167,7 @@ Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/REA
 
 | Niveau | Outils | Commande | Résultat |
 |--------|--------|----------|----------|
-| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 81 tests, couverture 95 % des lignes |
+| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 82 tests, couverture 97 % des lignes |
 | Front : unitaires (services, composants, guard, intercepteur) | Jest + jest-preset-angular | `cd front && npm test` | 65 tests |
 | Front : couverture | Jest | `cd front && npm run test:coverage` | 94 % des lignes |
 | Parcours de bout en bout | Cypress | `cd front && npm run e2e` | 6 scénarios |
@@ -192,6 +194,7 @@ front/      Application Angular (tests Jest dans src/, e2e Cypress dans cypress/
 docs/       Spécifications ORION et justificatif des choix techniques (avec annexes)
 .github/    Intégration continue GitHub Actions
 postman/    Collection et environnement Postman
+database/   Scripts SQL de la base : schéma (01) puis données de démonstration (02)
 docker-compose.yml   MySQL 8.4 + phpMyAdmin
 CHANGELOG.md         Historique des versions
 ```

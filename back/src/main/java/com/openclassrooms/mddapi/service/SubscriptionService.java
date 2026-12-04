@@ -1,6 +1,6 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.TopicDto;
+import com.openclassrooms.mddapi.dto.response.TopicResponse;
 import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.Topic;
 import com.openclassrooms.mddapi.entity.User;
@@ -48,10 +48,10 @@ public class SubscriptionService {
 	 * @throws ConflictException si l'utilisateur est déjà abonné
 	 */
 	@Transactional
-	public TopicDto subscribe(Long topicId, Authentication authentication) {
+	public TopicResponse subscribe(Long topicId, Authentication authentication) {
 		User user = requireManagedUser(authentication);
 		Topic topic = topicRepository.findById(topicId)
-				.orElseThrow(() -> ResourceNotFoundException.of("Topic", topicId));
+				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
 		if (subscriptionRepository.existsByUserAndTopic(user, topic)) {
 			throw new ConflictException("Vous êtes déjà abonné à ce thème.");
@@ -63,7 +63,7 @@ public class SubscriptionService {
 				.build());
 
 		log.info("Abonnement OK - userId={}, topicId={}", user.getId(), topicId);
-		return TopicDto.fromEntity(topic);
+		return TopicResponse.fromEntity(topic);
 	}
 
 	/**
@@ -77,11 +77,10 @@ public class SubscriptionService {
 	public void unsubscribe(Long topicId, Authentication authentication) {
 		User user = requireManagedUser(authentication);
 		Topic topic = topicRepository.findById(topicId)
-				.orElseThrow(() -> ResourceNotFoundException.of("Topic", topicId));
+				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
 		Subscription subscription = subscriptionRepository.findByUserAndTopic(user, topic)
-				.orElseThrow(() -> new ResourceNotFoundException(
-						"Abonnement introuvable pour ce thème (id=" + topicId + ")."));
+				.orElseThrow(() -> new ResourceNotFoundException("Vous n'êtes pas abonné à ce thème."));
 
 		subscriptionRepository.delete(subscription);
 		log.info("Désabonnement OK - userId={}, topicId={}", user.getId(), topicId);
@@ -91,6 +90,6 @@ public class SubscriptionService {
 	private User requireManagedUser(Authentication authentication) {
 		User principal = AuthService.requireCurrentUser(authentication);
 		return userRepository.findById(principal.getId())
-				.orElseThrow(() -> ResourceNotFoundException.of("User", principal.getId()));
+				.orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
 	}
 }

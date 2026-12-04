@@ -1,5 +1,6 @@
 package com.openclassrooms.mddapi.security;
 
+import io.jsonwebtoken.security.WeakKeyException;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,10 +13,9 @@ class JwtServiceTest {
 	private final JwtService jwtService = new JwtService(new JwtProperties(SECRET, 60_000));
 
 	@Test
-	void generatedTokenIsValidAndCarriesUserId() {
-		String token = jwtService.generateToken(42L, "alice");
+	void generatedTokenCarriesUserId() {
+		String token = jwtService.generateToken(42L);
 
-		assertThat(jwtService.isValid(token)).isTrue();
 		assertThat(jwtService.extractUserId(token)).isEqualTo(42L);
 	}
 
@@ -23,26 +23,25 @@ class JwtServiceTest {
 	void tokenSignedWithAnotherKeyIsRejected() {
 		JwtService other = new JwtService(new JwtProperties("another_secret_key_with_32_bytes_min!", 60_000));
 
-		assertThat(jwtService.isValid(other.generateToken(42L, "alice"))).isFalse();
+		assertThat(jwtService.extractUserId(other.generateToken(42L))).isNull();
 	}
 
 	@Test
 	void expiredTokenIsRejected() {
 		JwtService shortLived = new JwtService(new JwtProperties(SECRET, -1_000));
 
-		assertThat(jwtService.isValid(shortLived.generateToken(42L, "alice"))).isFalse();
+		assertThat(jwtService.extractUserId(shortLived.generateToken(42L))).isNull();
 	}
 
 	@Test
 	void malformedOrEmptyTokenIsRejected() {
-		assertThat(jwtService.isValid("not-a-jwt")).isFalse();
-		assertThat(jwtService.isValid("")).isFalse();
+		assertThat(jwtService.extractUserId("not-a-jwt")).isNull();
+		assertThat(jwtService.extractUserId("")).isNull();
 	}
 
 	@Test
 	void secretShorterThan32BytesIsRefusedAtStartup() {
 		assertThatThrownBy(() -> new JwtService(new JwtProperties("too-short", 60_000)))
-				.isInstanceOf(IllegalStateException.class)
-				.hasMessageContaining("32 octets");
+				.isInstanceOf(WeakKeyException.class);
 	}
 }

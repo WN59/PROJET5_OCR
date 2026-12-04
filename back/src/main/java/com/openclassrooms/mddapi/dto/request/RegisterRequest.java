@@ -1,4 +1,4 @@
-package com.openclassrooms.mddapi.dto;
+package com.openclassrooms.mddapi.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -16,16 +16,17 @@ import lombok.Setter;
 @NoArgsConstructor
 public class RegisterRequest {
 
-	/** Règle ORION : ≥ 8 caractères, au moins un chiffre, une minuscule, une majuscule et un caractère spécial. */
-	public static final String PASSWORD_REGEX = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$";
+	/**
+	 * Règle ORION : au moins 8 caractères, dont un chiffre, une minuscule, une majuscule et un caractère spécial.
+	 * <p>
+	 * {@code [!-~]{8,72}} : uniquement des caractères ASCII imprimables (sans accent ni espace), 72 au maximum.
+	 * BCrypt ne lit que 72 octets ; en ASCII, un caractère vaut un octet, donc la limite est respectée.
+	 * </p>
+	 */
+	public static final String PASSWORD_REGEX = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9])[!-~]{8,72}$";
 	/** Message d'erreur affiché quand le mot de passe ne respecte pas {@link #PASSWORD_REGEX}. */
 	public static final String PASSWORD_MESSAGE =
-			"Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
-	/** Taille maximale acceptée par BCrypt, en octets. */
-	public static final int PASSWORD_MAX_BYTES = 72;
-	/** Message d'erreur affiché quand le mot de passe dépasse {@link #PASSWORD_MAX_BYTES}. */
-	public static final String PASSWORD_TOO_LONG_MESSAGE =
-			"Le mot de passe est trop long (72 octets maximum ; un caractère accentué en compte plusieurs).";
+			"Le mot de passe doit contenir de 8 à 72 caractères sans accent ni espace, dont une majuscule, une minuscule, un chiffre et un caractère spécial.";
 
 	@NotBlank(message = "L'e-mail est obligatoire.")
 	@Email(message = "L'e-mail n'est pas valide.")
@@ -38,6 +39,5 @@ public class RegisterRequest {
 
 	@NotBlank(message = "Le mot de passe est obligatoire.")
 	@Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE)
-	@MaxUtf8Bytes(value = PASSWORD_MAX_BYTES, message = PASSWORD_TOO_LONG_MESSAGE)
 	private String password;
 }

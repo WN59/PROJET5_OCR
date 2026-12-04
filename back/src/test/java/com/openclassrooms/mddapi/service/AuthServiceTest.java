@@ -1,10 +1,10 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.AuthResponse;
-import com.openclassrooms.mddapi.dto.LoginRequest;
-import com.openclassrooms.mddapi.dto.RegisterRequest;
-import com.openclassrooms.mddapi.dto.UpdateProfileRequest;
-import com.openclassrooms.mddapi.dto.UserProfileDto;
+import com.openclassrooms.mddapi.dto.request.LoginRequest;
+import com.openclassrooms.mddapi.dto.request.RegisterRequest;
+import com.openclassrooms.mddapi.dto.request.UpdateProfileRequest;
+import com.openclassrooms.mddapi.dto.response.AuthResponse;
+import com.openclassrooms.mddapi.dto.response.UserProfileResponse;
 import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.Topic;
 import com.openclassrooms.mddapi.entity.User;
@@ -79,8 +79,8 @@ class AuthServiceTest {
 				saved.setId(5L);
 				return saved;
 			});
-			when(subscriptionRepository.findByUser(any())).thenReturn(List.of());
-			when(jwtService.generateToken(5L, "newbie")).thenReturn("jwt");
+			when(subscriptionRepository.findByUserWithTopic(any())).thenReturn(List.of());
+			when(jwtService.generateToken(5L)).thenReturn("jwt");
 
 			AuthResponse response = authService.register(request("  New@MDD.local ", " newbie "));
 
@@ -128,7 +128,7 @@ class AuthServiceTest {
 		void acceptsEmailCaseInsensitive() {
 			when(userRepository.findByEmail("alice@mdd.local")).thenReturn(Optional.of(alice()));
 			when(passwordEncoder.matches("Password1!", "hash")).thenReturn(true);
-			when(jwtService.generateToken(1L, "alice")).thenReturn("jwt");
+			when(jwtService.generateToken(1L)).thenReturn("jwt");
 
 			AuthResponse response = authService.login(request(" Alice@MDD.local ", "Password1!"));
 
@@ -141,7 +141,7 @@ class AuthServiceTest {
 			when(userRepository.findByEmail("alice")).thenReturn(Optional.empty());
 			when(userRepository.findByUsername("alice")).thenReturn(Optional.of(alice()));
 			when(passwordEncoder.matches("Password1!", "hash")).thenReturn(true);
-			when(jwtService.generateToken(1L, "alice")).thenReturn("jwt");
+			when(jwtService.generateToken(1L)).thenReturn("jwt");
 
 			assertThat(authService.login(request("alice", "Password1!")).getToken()).isEqualTo("jwt");
 		}
@@ -172,10 +172,10 @@ class AuthServiceTest {
 	void meReturnsProfileWithSubscriptions() {
 		User alice = alice();
 		Topic java = Topic.builder().id(3L).name("Java").description("JVM").build();
-		when(subscriptionRepository.findByUser(alice))
+		when(subscriptionRepository.findByUserWithTopic(alice))
 				.thenReturn(List.of(Subscription.builder().user(alice).topic(java).build()));
 
-		UserProfileDto profile = authService.me(authOf(alice));
+		UserProfileResponse profile = authService.me(authOf(alice));
 
 		assertThat(profile.getEmail()).isEqualTo("alice@mdd.local");
 		assertThat(profile.getSubscriptions()).extracting("name").containsExactly("Java");
@@ -209,7 +209,7 @@ class AuthServiceTest {
 			when(userRepository.findByUsername("alice2")).thenReturn(Optional.empty());
 			when(passwordEncoder.encode("NewPass1!")).thenReturn("new-hash");
 			when(userRepository.save(alice)).thenReturn(alice);
-			when(jwtService.generateToken(1L, "alice2")).thenReturn("new-jwt");
+			when(jwtService.generateToken(1L)).thenReturn("new-jwt");
 
 			AuthResponse response = authService.updateProfile(authOf(alice()),
 					request("Alice2@mdd.local", "alice2", "NewPass1!"));

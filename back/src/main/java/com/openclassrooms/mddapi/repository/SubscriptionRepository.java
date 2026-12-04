@@ -3,8 +3,9 @@ package com.openclassrooms.mddapi.repository;
 import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.Topic;
 import com.openclassrooms.mddapi.entity.User;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,8 +22,12 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 	 * @param user utilisateur
 	 * @return ses abonnements
 	 */
-	@EntityGraph(attributePaths = "topic")
-	List<Subscription> findByUser(User user);
+	@Query("""
+			SELECT s FROM Subscription s
+			JOIN FETCH s.topic
+			WHERE s.user = :user
+			""")
+	List<Subscription> findByUserWithTopic(@Param("user") User user);
 
 	/**
 	 * L'abonnement d'un utilisateur à un thème.

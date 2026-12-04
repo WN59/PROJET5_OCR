@@ -1,7 +1,7 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.CreatePostRequest;
-import com.openclassrooms.mddapi.dto.PostDto;
+import com.openclassrooms.mddapi.dto.request.CreatePostRequest;
+import com.openclassrooms.mddapi.dto.response.PostResponse;
 import com.openclassrooms.mddapi.service.PostService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -37,7 +37,7 @@ public class PostController {
 	 * @return {@code 200} avec les articles
 	 */
 	@GetMapping
-	public ResponseEntity<List<PostDto>> listPosts() {
+	public ResponseEntity<List<PostResponse>> listPosts() {
 		return ResponseEntity.ok(postService.findAll());
 	}
 
@@ -49,7 +49,7 @@ public class PostController {
 	 * @return {@code 200} avec les articles des thèmes suivis
 	 */
 	@GetMapping("/feed")
-	public ResponseEntity<List<PostDto>> feed(
+	public ResponseEntity<List<PostResponse>> feed(
 			Authentication authentication,
 			@RequestParam(defaultValue = "desc") String sort
 	) {
@@ -63,7 +63,7 @@ public class PostController {
 	 * @return {@code 200} avec l'article ; {@code 404} s'il n'existe pas
 	 */
 	@GetMapping("/{id}")
-	public ResponseEntity<PostDto> getPost(@PathVariable Long id) {
+	public ResponseEntity<PostResponse> getPost(@PathVariable Long id) {
 		return ResponseEntity.ok(postService.findById(id));
 	}
 
@@ -76,7 +76,7 @@ public class PostController {
 	 *         {@code 404} si le thème n'existe pas
 	 */
 	@PostMapping
-	public ResponseEntity<PostDto> createPost(
+	public ResponseEntity<PostResponse> createPost(
 			@Valid @RequestBody CreatePostRequest request,
 			Authentication authentication
 	) {

@@ -1,7 +1,6 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.PostDto;
-import com.openclassrooms.mddapi.security.JwtAuthenticationFilter;
+import com.openclassrooms.mddapi.dto.response.PostResponse;
 import com.openclassrooms.mddapi.security.SecurityConfig;
 import com.openclassrooms.mddapi.service.PostService;
 import org.junit.jupiter.api.Test;
@@ -39,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		},
 		excludeFilters = @ComponentScan.Filter(
 				type = FilterType.ASSIGNABLE_TYPE,
-				classes = {SecurityConfig.class, JwtAuthenticationFilter.class}
+				classes = SecurityConfig.class
 		)
 )
 @AutoConfigureMockMvc(addFilters = false)
@@ -72,7 +71,7 @@ class PostControllerTest {
 	}
 
 	@Test
-	void getPost_returnsDto() throws Exception {
+	void getPost_returnsPostResponse() throws Exception {
 		when(postService.findById(1L)).thenReturn(samplePost());
 
 		mockMvc.perform(get("/api/posts/1"))
@@ -94,8 +93,8 @@ class PostControllerTest {
 				.andExpect(jsonPath("$.title").value("Hello"));
 	}
 
-	private static PostDto samplePost() {
-		return PostDto.builder()
+	private static PostResponse samplePost() {
+		return PostResponse.builder()
 				.id(1L)
 				.title("Hello")
 				.content("World")

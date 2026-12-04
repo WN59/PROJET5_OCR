@@ -1,11 +1,11 @@
 package com.openclassrooms.mddapi.service;
 
-import com.openclassrooms.mddapi.dto.AuthResponse;
-import com.openclassrooms.mddapi.dto.LoginRequest;
-import com.openclassrooms.mddapi.dto.RegisterRequest;
-import com.openclassrooms.mddapi.dto.TopicDto;
-import com.openclassrooms.mddapi.dto.UpdateProfileRequest;
-import com.openclassrooms.mddapi.dto.UserProfileDto;
+import com.openclassrooms.mddapi.dto.request.LoginRequest;
+import com.openclassrooms.mddapi.dto.request.RegisterRequest;
+import com.openclassrooms.mddapi.dto.request.UpdateProfileRequest;
+import com.openclassrooms.mddapi.dto.response.AuthResponse;
+import com.openclassrooms.mddapi.dto.response.TopicResponse;
+import com.openclassrooms.mddapi.dto.response.UserProfileResponse;
 import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.exception.ConflictException;
@@ -112,7 +112,7 @@ public class AuthService {
 	 * @throws UnauthorizedException si la requête n'est pas authentifiée
 	 */
 	@Transactional(readOnly = true)
-	public UserProfileDto me(Authentication authentication) {
+	public UserProfileResponse me(Authentication authentication) {
 		User user = requireCurrentUser(authentication);
 		return toProfile(user);
 	}
@@ -176,22 +176,22 @@ public class AuthService {
 
 	private AuthResponse toAuthResponse(User user) {
 		return AuthResponse.builder()
-				.token(jwtService.generateToken(user.getId(), user.getUsername()))
+				.token(jwtService.generateToken(user.getId()))
 				.user(toProfile(user))
 				.build();
 	}
 
-	private UserProfileDto toProfile(User user) {
-		List<TopicDto> subscriptions = subscriptionRepository.findByUser(user).stream()
+	private UserProfileResponse toProfile(User user) {
+		List<TopicResponse> subscriptions = subscriptionRepository.findByUserWithTopic(user).stream()
 				.map(Subscription::getTopic)
-				.map(topic -> TopicDto.builder()
+				.map(topic -> TopicResponse.builder()
 						.id(topic.getId())
 						.name(topic.getName())
 						.description(topic.getDescription())
 						.build())
 				.toList();
 
-		return UserProfileDto.builder()
+		return UserProfileResponse.builder()
 				.id(user.getId())
 				.email(user.getEmail())
 				.username(user.getUsername())

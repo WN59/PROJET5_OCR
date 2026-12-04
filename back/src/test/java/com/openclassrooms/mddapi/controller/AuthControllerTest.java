@@ -1,13 +1,12 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.AuthResponse;
-import com.openclassrooms.mddapi.dto.LoginRequest;
-import com.openclassrooms.mddapi.dto.RegisterRequest;
-import com.openclassrooms.mddapi.dto.UpdateProfileRequest;
-import com.openclassrooms.mddapi.dto.UserProfileDto;
+import com.openclassrooms.mddapi.dto.request.LoginRequest;
+import com.openclassrooms.mddapi.dto.request.RegisterRequest;
+import com.openclassrooms.mddapi.dto.request.UpdateProfileRequest;
+import com.openclassrooms.mddapi.dto.response.AuthResponse;
+import com.openclassrooms.mddapi.dto.response.UserProfileResponse;
 import com.openclassrooms.mddapi.exception.GlobalExceptionHandler;
 import com.openclassrooms.mddapi.exception.UnauthorizedException;
-import com.openclassrooms.mddapi.security.JwtAuthenticationFilter;
 import com.openclassrooms.mddapi.security.SecurityConfig;
 import com.openclassrooms.mddapi.service.AuthService;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		},
 		excludeFilters = @ComponentScan.Filter(
 				type = FilterType.ASSIGNABLE_TYPE,
-				classes = {SecurityConfig.class, JwtAuthenticationFilter.class}
+				classes = SecurityConfig.class
 		)
 )
 @AutoConfigureMockMvc(addFilters = false)
@@ -65,7 +64,7 @@ class AuthControllerTest {
 		when(authService.register(any(RegisterRequest.class))).thenReturn(
 				AuthResponse.builder()
 						.token("jwt-token")
-						.user(UserProfileDto.builder()
+						.user(UserProfileResponse.builder()
 								.id(1L)
 								.email("new@mdd.local")
 								.username("newbie")
@@ -118,7 +117,7 @@ class AuthControllerTest {
 	@Test
 	void me_withAuth_returnsProfile() throws Exception {
 		when(authService.me(any())).thenReturn(
-				UserProfileDto.builder()
+				UserProfileResponse.builder()
 						.id(1L)
 						.email("alice@mdd.local")
 						.username("alice")
@@ -137,7 +136,7 @@ class AuthControllerTest {
 		when(authService.updateProfile(any(), any(UpdateProfileRequest.class))).thenReturn(
 				AuthResponse.builder()
 						.token("new-jwt")
-						.user(UserProfileDto.builder()
+						.user(UserProfileResponse.builder()
 								.id(1L)
 								.email("alice2@mdd.local")
 								.username("alice2")
@@ -183,10 +182,10 @@ class AuthControllerTest {
 				.andExpect(jsonPath("$.message").value("Requête incorrecte."));
 	}
 
-	/** 30 symboles euro de 3 octets : la limite se compte en octets, pas en caractères. */
+	/** Un caractère accentué est refusé : seul l'ASCII garantit qu'un caractère vaut un octet pour BCrypt. */
 	@Test
-	void passwordLimitIsCountedInBytes() throws Exception {
-		String password = "Aa1!" + "€".repeat(30);
+	void passwordWithAccentIsRejected() throws Exception {
+		String password = "Motdepassé1!";
 
 		mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)

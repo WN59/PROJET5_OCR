@@ -1,6 +1,6 @@
 package com.openclassrooms.mddapi.controller;
 
-import com.openclassrooms.mddapi.dto.TopicDto;
+import com.openclassrooms.mddapi.dto.response.TopicResponse;
 import com.openclassrooms.mddapi.service.SubscriptionService;
 import com.openclassrooms.mddapi.service.TopicService;
 import org.springframework.http.HttpStatus;
@@ -34,10 +34,10 @@ public class TopicController {
 	/**
 	 * Liste tous les thèmes présents en base.
 	 *
-	 * @return {@code 200 OK} avec la liste JSON des {@link TopicDto}
+	 * @return {@code 200 OK} avec la liste JSON des {@link TopicResponse}
 	 */
 	@GetMapping
-	public ResponseEntity<List<TopicDto>> listTopics() {
+	public ResponseEntity<List<TopicResponse>> listTopics() {
 		return ResponseEntity.ok(topicService.findAll());
 	}
 
@@ -50,11 +50,11 @@ public class TopicController {
 	 *         {@code 409} si l'utilisateur est déjà abonné
 	 */
 	@PostMapping("/{topicId}/subscribe")
-	public ResponseEntity<TopicDto> subscribe(
+	public ResponseEntity<TopicResponse> subscribe(
 			@PathVariable Long topicId,
 			Authentication authentication
 	) {
-		TopicDto topic = subscriptionService.subscribe(topicId, authentication);
+		TopicResponse topic = subscriptionService.subscribe(topicId, authentication);
 		return ResponseEntity.status(HttpStatus.CREATED).body(topic);
 	}
 
