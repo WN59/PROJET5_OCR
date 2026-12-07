@@ -11,7 +11,13 @@ Toutes les évolutions notables du projet MDD. Format inspiré de [Keep a Change
 - Messages 404 en français et sans identifiant technique (« Article introuvable. » au lieu de « Post introuvable (id=7). ») ; la méthode `ResourceNotFoundException.of` est supprimée.
 - Requêtes JPA simplifiées : une seule technique contre le N+1 (`JOIN FETCH`, l'`@EntityGraph` de `SubscriptionRepository` devient `findByUserWithTopic`) ; l'article n'est plus joint inutilement aux commentaires ; après la création d'un article ou d'un commentaire, la réponse est construite sans relire la base.
 - Sécurité simplifiée, sans changement de comportement : suppression du gestionnaire 403 `JsonAccessDeniedHandler` (jamais déclenché avec un seul rôle) ; le filtre JWT est créé dans `SecurityConfig` au lieu d'être un `@Component`, ce qui supprime le `FilterRegistrationBean` ; retrait des lignes sans effet (`httpBasic`/`formLogin` désactivés, `setDetails`, méthodes `isEnabled()`... de `MddUserDetails`) ; CORS sans `allowCredentials` ni `PATCH`.
+- L'utilisateur connecté est obtenu par une seule classe, `CurrentUserService`, au lieu d'une méthode copiée dans trois services. Un compte supprimé depuis la connexion reçoit désormais 401 au lieu de 404.
 - JWT simplifié : `JwtService.extractUserId` vérifie et lit le jeton en une fois (renvoie `null` si invalide), au lieu de `isValid` puis `extractUserId` ; le jeton ne contient plus le nom d'utilisateur (inutilisé) ; le contrôle de longueur du secret est laissé à jjwt (`WeakKeyException`).
+
+### Documentation
+- Justificatif : rapports de couverture (JaCoCo et Jest), annexes A à F repérées dans le document, conformité RGPD dans la revue technique (#26).
+- README : génération de la Javadoc du back (`./mvnw javadoc:javadoc`).
+- Javadoc corrigée pour le jeton renvoyé après la mise à jour du profil (#25).
 
 ## [1.0.1] - 2026-12-02
 
