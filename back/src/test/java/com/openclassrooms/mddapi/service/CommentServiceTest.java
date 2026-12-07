@@ -15,7 +15,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -42,7 +41,6 @@ class CommentServiceTest {
 	@Mock
 	private UserRepository userRepository;
 
-	@InjectMocks
 	private CommentService commentService;
 
 	private User bob;
@@ -51,6 +49,7 @@ class CommentServiceTest {
 
 	@BeforeEach
 	void setUp() {
+		commentService = new CommentService(commentRepository, postRepository, new CurrentUserService(userRepository));
 		bob = User.builder().id(2L).email("bob@mdd.local").username("bob").passwordHash("h").build();
 		User alice = User.builder().id(1L).username("alice").build();
 		Topic java = Topic.builder().id(3L).name("Java").build();

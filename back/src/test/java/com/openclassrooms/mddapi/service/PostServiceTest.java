@@ -7,6 +7,7 @@ import com.openclassrooms.mddapi.entity.Subscription;
 import com.openclassrooms.mddapi.entity.Topic;
 import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
+import com.openclassrooms.mddapi.exception.UnauthorizedException;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -46,7 +46,6 @@ class PostServiceTest {
 	@Mock
 	private SubscriptionRepository subscriptionRepository;
 
-	@InjectMocks
 	private PostService postService;
 
 	private User alice;
@@ -55,6 +54,8 @@ class PostServiceTest {
 
 	@BeforeEach
 	void setUp() {
+		postService = new PostService(postRepository, topicRepository, new CurrentUserService(userRepository),
+				subscriptionRepository);
 		alice = User.builder().id(1L).email("alice@mdd.local").username("alice").passwordHash("h").build();
 		java = Topic.builder().id(3L).name("Java").description("JVM").build();
 		MddUserDetails details = new MddUserDetails(alice);
@@ -165,6 +166,6 @@ class PostServiceTest {
 	void rejectsUserDeletedSinceLogin() {
 		when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> postService.findFeed(auth, "desc")).isInstanceOf(ResourceNotFoundException.class);
+		assertThatThrownBy(() -> postService.findFeed(auth, "desc")).isInstanceOf(UnauthorizedException.class);
 	}
 }

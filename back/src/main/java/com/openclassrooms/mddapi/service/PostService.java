@@ -10,7 +10,6 @@ import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
-import com.openclassrooms.mddapi.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -30,19 +29,19 @@ public class PostService {
 
 	private final PostRepository postRepository;
 	private final TopicRepository topicRepository;
-	private final UserRepository userRepository;
+	private final CurrentUserService currentUserService;
 	private final SubscriptionRepository subscriptionRepository;
 
 	/** Injection des dépendances par constructeur. */
 	public PostService(
 			PostRepository postRepository,
 			TopicRepository topicRepository,
-			UserRepository userRepository,
+			CurrentUserService currentUserService,
 			SubscriptionRepository subscriptionRepository
 	) {
 		this.postRepository = postRepository;
 		this.topicRepository = topicRepository;
-		this.userRepository = userRepository;
+		this.currentUserService = currentUserService;
 		this.subscriptionRepository = subscriptionRepository;
 	}
 
@@ -82,7 +81,7 @@ public class PostService {
 	 */
 	@Transactional(readOnly = true)
 	public List<PostResponse> findFeed(Authentication authentication, String sort) {
-		User user = requireManagedUser(authentication);
+		User user = currentUserService.load(authentication);
 		List<Long> topicIds = subscriptionRepository.findByUserWithTopic(user).stream()
 				.map(Subscription::getTopic)
 				.map(Topic::getId)
@@ -113,7 +112,7 @@ public class PostService {
 	 */
 	@Transactional
 	public PostResponse create(CreatePostRequest request, Authentication authentication) {
-		User author = requireManagedUser(authentication);
+		User author = currentUserService.load(authentication);
 		Topic topic = topicRepository.findById(request.getTopicId())
 				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
@@ -128,12 +127,5 @@ public class PostService {
 		log.info("Article créé - postId={}, authorId={}, topicId={}",
 				post.getId(), author.getId(), topic.getId());
 		return PostResponse.fromEntity(post);
-	}
-
-	/** Recharge l'utilisateur connecté depuis la base pour l'utiliser dans la transaction courante. */
-	private User requireManagedUser(Authentication authentication) {
-		User principal = AuthService.requireCurrentUser(authentication);
-		return userRepository.findById(principal.getId())
-				.orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
 	}
 }

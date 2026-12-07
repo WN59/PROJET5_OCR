@@ -13,7 +13,6 @@ import com.openclassrooms.mddapi.exception.UnauthorizedException;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import com.openclassrooms.mddapi.security.JwtService;
-import com.openclassrooms.mddapi.security.MddUserDetails;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -36,18 +35,21 @@ public class AuthService {
 	private final SubscriptionRepository subscriptionRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
+	private final CurrentUserService currentUserService;
 
 	/** Injection des dépendances par constructeur. */
 	public AuthService(
 			UserRepository userRepository,
 			SubscriptionRepository subscriptionRepository,
 			PasswordEncoder passwordEncoder,
-			JwtService jwtService
+			JwtService jwtService,
+			CurrentUserService currentUserService
 	) {
 		this.userRepository = userRepository;
 		this.subscriptionRepository = subscriptionRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
+		this.currentUserService = currentUserService;
 	}
 
 	/**
@@ -113,7 +115,7 @@ public class AuthService {
 	 */
 	@Transactional(readOnly = true)
 	public UserProfileResponse me(Authentication authentication) {
-		User user = requireCurrentUser(authentication);
+		User user = currentUserService.fromToken(authentication);
 		return toProfile(user);
 	}
 
@@ -129,9 +131,7 @@ public class AuthService {
 	 */
 	@Transactional
 	public AuthResponse updateProfile(Authentication authentication, UpdateProfileRequest request) {
-		User current = requireCurrentUser(authentication);
-		User user = userRepository.findById(current.getId())
-				.orElseThrow(() -> new UnauthorizedException("Authentification requise."));
+		User user = currentUserService.load(authentication);
 
 		String email = request.getEmail().trim().toLowerCase();
 		String username = request.getUsername().trim();
@@ -158,20 +158,6 @@ public class AuthService {
 		User saved = userRepository.save(user);
 		log.info("Profil mis à jour - userId={}", saved.getId());
 		return toAuthResponse(saved);
-	}
-
-	/**
-	 * Extrait l'utilisateur de l'authentification courante (utilisé par tous les services).
-	 *
-	 * @param authentication authentification fournie par Spring Security, éventuellement {@code null}
-	 * @return l'entité {@link User} portée par le jeton
-	 * @throws UnauthorizedException si la requête n'est pas authentifiée par un JWT
-	 */
-	public static User requireCurrentUser(Authentication authentication) {
-		if (authentication == null || !(authentication.getPrincipal() instanceof MddUserDetails details)) {
-			throw new UnauthorizedException("Authentification requise.");
-		}
-		return details.getUser();
 	}
 
 	private AuthResponse toAuthResponse(User user) {

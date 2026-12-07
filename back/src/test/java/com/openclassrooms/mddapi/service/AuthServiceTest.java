@@ -14,11 +14,11 @@ import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import com.openclassrooms.mddapi.security.JwtService;
 import com.openclassrooms.mddapi.security.MddUserDetails;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -48,8 +48,13 @@ class AuthServiceTest {
 	@Mock
 	private JwtService jwtService;
 
-	@InjectMocks
 	private AuthService authService;
+
+	@BeforeEach
+	void setUp() {
+		authService = new AuthService(userRepository, subscriptionRepository, passwordEncoder, jwtService,
+				new CurrentUserService(userRepository));
+	}
 
 	private static User alice() {
 		return User.builder().id(1L).email("alice@mdd.local").username("alice").passwordHash("hash").build();
@@ -179,15 +184,6 @@ class AuthServiceTest {
 
 		assertThat(profile.getEmail()).isEqualTo("alice@mdd.local");
 		assertThat(profile.getSubscriptions()).extracting("name").containsExactly("Java");
-	}
-
-	@Test
-	void requireCurrentUserRejectsMissingAuthentication() {
-		assertThatThrownBy(() -> AuthService.requireCurrentUser(null))
-				.isInstanceOf(UnauthorizedException.class);
-		Authentication anonymous = new UsernamePasswordAuthenticationToken("anonymous", null);
-		assertThatThrownBy(() -> AuthService.requireCurrentUser(anonymous))
-				.isInstanceOf(UnauthorizedException.class);
 	}
 
 	@Nested

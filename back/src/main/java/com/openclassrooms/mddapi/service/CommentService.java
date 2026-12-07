@@ -8,7 +8,6 @@ import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.CommentRepository;
 import com.openclassrooms.mddapi.repository.PostRepository;
-import com.openclassrooms.mddapi.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -27,17 +26,17 @@ public class CommentService {
 
 	private final CommentRepository commentRepository;
 	private final PostRepository postRepository;
-	private final UserRepository userRepository;
+	private final CurrentUserService currentUserService;
 
 	/** Injection des dépendances par constructeur. */
 	public CommentService(
 			CommentRepository commentRepository,
 			PostRepository postRepository,
-			UserRepository userRepository
+			CurrentUserService currentUserService
 	) {
 		this.commentRepository = commentRepository;
 		this.postRepository = postRepository;
-		this.userRepository = userRepository;
+		this.currentUserService = currentUserService;
 	}
 
 	/**
@@ -69,7 +68,7 @@ public class CommentService {
 	public CommentResponse create(Long postId, CreateCommentRequest request, Authentication authentication) {
 		Post post = postRepository.findById(postId)
 				.orElseThrow(() -> new ResourceNotFoundException("Article introuvable."));
-		User author = requireManagedUser(authentication);
+		User author = currentUserService.load(authentication);
 
 		Comment saved = commentRepository.save(Comment.builder()
 				.content(request.getContent().trim())
@@ -87,12 +86,5 @@ public class CommentService {
 		if (!postRepository.existsById(postId)) {
 			throw new ResourceNotFoundException("Article introuvable.");
 		}
-	}
-
-	/** Recharge l'utilisateur connecté depuis la base pour l'utiliser dans la transaction courante. */
-	private User requireManagedUser(Authentication authentication) {
-		User principal = AuthService.requireCurrentUser(authentication);
-		return userRepository.findById(principal.getId())
-				.orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
 	}
 }

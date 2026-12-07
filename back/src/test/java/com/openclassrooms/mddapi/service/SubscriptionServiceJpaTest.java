@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Les données de démo ne sont pas chargées ici ({@code spring.sql.init.mode=never}) : le test crée ses propres lignes.
  */
 @DataJpaTest(properties = "spring.sql.init.mode=never")
-@Import(SubscriptionService.class)
+@Import({SubscriptionService.class, CurrentUserService.class})
 @TestPropertySource(properties = {
 		"spring.jpa.hibernate.ddl-auto=create-drop",
 		"spring.jpa.open-in-view=false"

@@ -8,7 +8,6 @@ import com.openclassrooms.mddapi.exception.ConflictException;
 import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
-import com.openclassrooms.mddapi.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -25,17 +24,17 @@ public class SubscriptionService {
 
 	private final SubscriptionRepository subscriptionRepository;
 	private final TopicRepository topicRepository;
-	private final UserRepository userRepository;
+	private final CurrentUserService currentUserService;
 
 	/** Injection des dépendances par constructeur. */
 	public SubscriptionService(
 			SubscriptionRepository subscriptionRepository,
 			TopicRepository topicRepository,
-			UserRepository userRepository
+			CurrentUserService currentUserService
 	) {
 		this.subscriptionRepository = subscriptionRepository;
 		this.topicRepository = topicRepository;
-		this.userRepository = userRepository;
+		this.currentUserService = currentUserService;
 	}
 
 	/**
@@ -49,7 +48,7 @@ public class SubscriptionService {
 	 */
 	@Transactional
 	public TopicResponse subscribe(Long topicId, Authentication authentication) {
-		User user = requireManagedUser(authentication);
+		User user = currentUserService.load(authentication);
 		Topic topic = topicRepository.findById(topicId)
 				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
@@ -75,7 +74,7 @@ public class SubscriptionService {
 	 */
 	@Transactional
 	public void unsubscribe(Long topicId, Authentication authentication) {
-		User user = requireManagedUser(authentication);
+		User user = currentUserService.load(authentication);
 		Topic topic = topicRepository.findById(topicId)
 				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
@@ -84,12 +83,5 @@ public class SubscriptionService {
 
 		subscriptionRepository.delete(subscription);
 		log.info("Désabonnement OK - userId={}, topicId={}", user.getId(), topicId);
-	}
-
-	/** Recharge l'utilisateur connecté depuis la base pour l'utiliser dans la transaction courante. */
-	private User requireManagedUser(Authentication authentication) {
-		User principal = AuthService.requireCurrentUser(authentication);
-		return userRepository.findById(principal.getId())
-				.orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable."));
 	}
 }
