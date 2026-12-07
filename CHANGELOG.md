@@ -2,7 +2,7 @@
 
 Toutes les évolutions notables du projet MDD. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.1.1] - 2026-12-07
 
 ### Modifications
 - L'utilisateur connecté est fourni aux contrôleurs par `@AuthenticationPrincipal`, le mécanisme standard de Spring Security ; les services reçoivent seulement son identifiant et ne dépendent plus de Spring Security. `CurrentUserService` est supprimé. Aucun changement pour l'API.
@@ -67,6 +67,7 @@ Première version livrée du MVP MDD pour ORION.
 | 7 | Tests, revue technique et documentation | #18 |
 | 8 | Nettoyage, audit Lighthouse, préparation de la release | #20 |
 
+[1.1.1]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.1.1
 [1.1.0]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.1.0
 [1.0.1]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.0.1
 [1.0.0]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.0.0
