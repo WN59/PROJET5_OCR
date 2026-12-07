@@ -186,6 +186,16 @@ Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/REA
 - **Captures d'écran** de l'interface (annexes du justificatif) : `cd front && npm run captures` (application démarrée, Chrome installé) ; images dans `front/cypress/screenshots/`.
 - **CI** : GitHub Actions (`.github/workflows/ci.yml`) lance le build et les tests back et front à chaque push sur `main` et à chaque pull request, et publie les rapports de couverture.
 
+## Documentation du code
+
+Les classes du back sont commentées en Javadoc (en français). Pour générer la documentation HTML :
+
+```bash
+cd back && ./mvnw javadoc:javadoc
+```
+
+Puis ouvrir `back/target/reports/apidocs/index.html` dans un navigateur. La commande échoue si un commentaire est mal formé.
+
 ## Structure du dépôt
 
 ```text
