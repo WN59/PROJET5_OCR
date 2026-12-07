@@ -1,29 +1,26 @@
 package com.openclassrooms.mddapi.controller;
 
 import com.openclassrooms.mddapi.dto.response.TopicResponse;
+import com.openclassrooms.mddapi.entity.User;
+import com.openclassrooms.mddapi.security.JsonAuthEntryPoint;
+import com.openclassrooms.mddapi.security.JwtService;
+import com.openclassrooms.mddapi.security.MddUserDetails;
+import com.openclassrooms.mddapi.security.MddUserDetailsService;
 import com.openclassrooms.mddapi.security.SecurityConfig;
 import com.openclassrooms.mddapi.service.SubscriptionService;
 import com.openclassrooms.mddapi.service.TopicService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
-import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
-import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.FilterType;
-import org.springframework.security.core.Authentication;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.nullable;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -33,23 +30,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Test de tranche web ({@code @WebMvcTest}) : HTTP → {@link TopicController}.
  */
-@WebMvcTest(
-		controllers = TopicController.class,
-		excludeAutoConfiguration = {
-				SecurityAutoConfiguration.class,
-				SecurityFilterAutoConfiguration.class,
-				UserDetailsServiceAutoConfiguration.class
-		},
-		excludeFilters = @ComponentScan.Filter(
-				type = FilterType.ASSIGNABLE_TYPE,
-				classes = SecurityConfig.class
-		)
-)
-@AutoConfigureMockMvc(addFilters = false)
+@WebMvcTest(TopicController.class)
+// Vraie configuration de sécurité, filtres actifs : with(user(ALICE)) authentifie la requête
+// et @AuthenticationPrincipal transmet cet utilisateur au contrôleur.
+@Import({SecurityConfig.class, JsonAuthEntryPoint.class})
 class TopicControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	// Dépendances de la vraie SecurityConfig (le filtre JWT n'intervient pas : pas d'en-tête Authorization).
+	@MockitoBean
+	private JwtService jwtService;
+
+	@MockitoBean
+	private MddUserDetailsService userDetailsService;
+
+	/** Utilisateur connecté simulé (id 1), transmis au contrôleur par {@code @AuthenticationPrincipal}. */
+	private static final MddUserDetails ALICE = new MddUserDetails(
+			User.builder().id(1L).username("alice").email("alice@mdd.local").passwordHash("hash").build());
 
 	@MockitoBean
 	private TopicService topicService;
@@ -71,10 +70,10 @@ class TopicControllerTest {
 
 	@Test
 	void subscribe_returnsCreatedTopic() throws Exception {
-		when(subscriptionService.subscribe(eq(1L), nullable(Authentication.class)))
+		when(subscriptionService.subscribe(1L, 1L))
 				.thenReturn(TopicResponse.builder().id(1L).name("Java").description("JVM").build());
 
-		mockMvc.perform(post("/api/topics/1/subscribe"))
+		mockMvc.perform(post("/api/topics/1/subscribe").with(user(ALICE)))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.id").value(1))
 				.andExpect(jsonPath("$.name").value("Java"));
@@ -82,11 +81,9 @@ class TopicControllerTest {
 
 	@Test
 	void unsubscribe_returnsNoContent() throws Exception {
-		doNothing().when(subscriptionService).unsubscribe(eq(1L), nullable(Authentication.class));
-
-		mockMvc.perform(delete("/api/topics/1/subscribe"))
+		mockMvc.perform(delete("/api/topics/1/subscribe").with(user(ALICE)))
 				.andExpect(status().isNoContent());
 
-		verify(subscriptionService).unsubscribe(eq(1L), nullable(Authentication.class));
+		verify(subscriptionService).unsubscribe(1L, 1L);
 	}
 }

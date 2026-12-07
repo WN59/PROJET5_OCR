@@ -5,19 +5,18 @@ import com.openclassrooms.mddapi.dto.request.RegisterRequest;
 import com.openclassrooms.mddapi.dto.request.UpdateProfileRequest;
 import com.openclassrooms.mddapi.dto.response.AuthResponse;
 import com.openclassrooms.mddapi.dto.response.UserProfileResponse;
+import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.exception.GlobalExceptionHandler;
 import com.openclassrooms.mddapi.exception.UnauthorizedException;
+import com.openclassrooms.mddapi.security.JsonAuthEntryPoint;
+import com.openclassrooms.mddapi.security.JwtService;
+import com.openclassrooms.mddapi.security.MddUserDetails;
+import com.openclassrooms.mddapi.security.MddUserDetailsService;
 import com.openclassrooms.mddapi.security.SecurityConfig;
 import com.openclassrooms.mddapi.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
-import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
-import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -26,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -35,26 +35,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Tranche web Auth : HTTP → {@link AuthController} (service mocké, security exclue).
+ * Tranche web Auth : HTTP → {@link AuthController} (service mocké, vraie configuration de sécurité).
  */
-@WebMvcTest(
-		controllers = AuthController.class,
-		excludeAutoConfiguration = {
-				SecurityAutoConfiguration.class,
-				SecurityFilterAutoConfiguration.class,
-				UserDetailsServiceAutoConfiguration.class
-		},
-		excludeFilters = @ComponentScan.Filter(
-				type = FilterType.ASSIGNABLE_TYPE,
-				classes = SecurityConfig.class
-		)
-)
-@AutoConfigureMockMvc(addFilters = false)
-@Import(GlobalExceptionHandler.class)
+@WebMvcTest(AuthController.class)
+// Vraie configuration de sécurité, filtres actifs : with(user(ALICE)) authentifie la requête
+// et @AuthenticationPrincipal transmet cet utilisateur au contrôleur.
+@Import({SecurityConfig.class, JsonAuthEntryPoint.class, GlobalExceptionHandler.class})
 class AuthControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	// Dépendances de la vraie SecurityConfig (le filtre JWT n'intervient pas : pas d'en-tête Authorization).
+	@MockitoBean
+	private JwtService jwtService;
+
+	@MockitoBean
+	private MddUserDetailsService userDetailsService;
+
+	/** Utilisateur connecté simulé (id 1), transmis au contrôleur par {@code @AuthenticationPrincipal}. */
+	private static final MddUserDetails ALICE = new MddUserDetails(
+			User.builder().id(1L).username("alice").email("alice@mdd.local").passwordHash("hash").build());
 
 	@MockitoBean
 	private AuthService authService;
@@ -116,7 +117,7 @@ class AuthControllerTest {
 
 	@Test
 	void me_withAuth_returnsProfile() throws Exception {
-		when(authService.me(any())).thenReturn(
+		when(authService.me(1L)).thenReturn(
 				UserProfileResponse.builder()
 						.id(1L)
 						.email("alice@mdd.local")
@@ -125,7 +126,7 @@ class AuthControllerTest {
 						.build()
 		);
 
-		mockMvc.perform(get("/api/auth/me").with(user("alice")))
+		mockMvc.perform(get("/api/auth/me").with(user(ALICE)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.username").value("alice"))
 				.andExpect(jsonPath("$.email").value("alice@mdd.local"));
@@ -133,7 +134,7 @@ class AuthControllerTest {
 
 	@Test
 	void updateProfile_returnsRefreshedToken() throws Exception {
-		when(authService.updateProfile(any(), any(UpdateProfileRequest.class))).thenReturn(
+		when(authService.updateProfile(eq(1L), any(UpdateProfileRequest.class))).thenReturn(
 				AuthResponse.builder()
 						.token("new-jwt")
 						.user(UserProfileResponse.builder()
@@ -150,7 +151,7 @@ class AuthControllerTest {
 				""";
 
 		mockMvc.perform(put("/api/auth/me")
-						.with(user("alice"))
+						.with(user(ALICE))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(body))
 				.andExpect(status().isOk())
@@ -164,7 +165,7 @@ class AuthControllerTest {
 				""";
 
 		mockMvc.perform(put("/api/auth/me")
-						.with(user("alice"))
+						.with(user(ALICE))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(body))
 				.andExpect(status().isBadRequest())
@@ -193,6 +194,7 @@ class AuthControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.errors[0].field").value("password"));
 		mockMvc.perform(put("/api/auth/me")
+						.with(user(ALICE))
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("{\"email\":\"new@mdd.local\",\"username\":\"newbie\",\"password\":\"" + password + "\"}"))
 				.andExpect(status().isBadRequest())

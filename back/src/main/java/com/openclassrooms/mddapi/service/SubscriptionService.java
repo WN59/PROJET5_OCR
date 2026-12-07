@@ -8,9 +8,9 @@ import com.openclassrooms.mddapi.exception.ConflictException;
 import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
+import com.openclassrooms.mddapi.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,31 +24,32 @@ public class SubscriptionService {
 
 	private final SubscriptionRepository subscriptionRepository;
 	private final TopicRepository topicRepository;
-	private final CurrentUserService currentUserService;
+	private final UserRepository userRepository;
 
 	/** Injection des dépendances par constructeur. */
 	public SubscriptionService(
 			SubscriptionRepository subscriptionRepository,
 			TopicRepository topicRepository,
-			CurrentUserService currentUserService
+			UserRepository userRepository
 	) {
 		this.subscriptionRepository = subscriptionRepository;
 		this.topicRepository = topicRepository;
-		this.currentUserService = currentUserService;
+		this.userRepository = userRepository;
 	}
 
 	/**
 	 * Abonne l'utilisateur connecté à un thème.
 	 *
 	 * @param topicId identifiant du thème
-	 * @param authentication authentification de l'utilisateur
+	 * @param userId identifiant de l'utilisateur connecté
 	 * @return le thème suivi
 	 * @throws ResourceNotFoundException si le thème n'existe pas
 	 * @throws ConflictException si l'utilisateur est déjà abonné
 	 */
 	@Transactional
-	public TopicResponse subscribe(Long topicId, Authentication authentication) {
-		User user = currentUserService.load(authentication);
+	public TopicResponse subscribe(Long topicId, Long userId) {
+		// Référence sans requête SQL : l'abonnement n'a besoin que de l'identifiant de l'utilisateur.
+		User user = userRepository.getReferenceById(userId);
 		Topic topic = topicRepository.findById(topicId)
 				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
@@ -61,7 +62,7 @@ public class SubscriptionService {
 				.topic(topic)
 				.build());
 
-		log.info("Abonnement OK - userId={}, topicId={}", user.getId(), topicId);
+		log.info("Abonnement OK - userId={}, topicId={}", userId, topicId);
 		return TopicResponse.fromEntity(topic);
 	}
 
@@ -69,12 +70,12 @@ public class SubscriptionService {
 	 * Désabonne l'utilisateur connecté d'un thème.
 	 *
 	 * @param topicId identifiant du thème
-	 * @param authentication authentification de l'utilisateur
+	 * @param userId identifiant de l'utilisateur connecté
 	 * @throws ResourceNotFoundException si le thème n'existe pas ou si l'utilisateur n'y est pas abonné
 	 */
 	@Transactional
-	public void unsubscribe(Long topicId, Authentication authentication) {
-		User user = currentUserService.load(authentication);
+	public void unsubscribe(Long topicId, Long userId) {
+		User user = userRepository.getReferenceById(userId);
 		Topic topic = topicRepository.findById(topicId)
 				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
@@ -82,6 +83,6 @@ public class SubscriptionService {
 				.orElseThrow(() -> new ResourceNotFoundException("Vous n'êtes pas abonné à ce thème."));
 
 		subscriptionRepository.delete(subscription);
-		log.info("Désabonnement OK - userId={}, topicId={}", user.getId(), topicId);
+		log.info("Désabonnement OK - userId={}, topicId={}", userId, topicId);
 	}
 }

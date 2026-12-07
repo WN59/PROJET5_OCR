@@ -6,13 +6,11 @@ import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
-import com.openclassrooms.mddapi.security.MddUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 
@@ -24,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Les données de démo ne sont pas chargées ici ({@code spring.sql.init.mode=never}) : le test crée ses propres lignes.
  */
 @DataJpaTest(properties = "spring.sql.init.mode=never")
-@Import({SubscriptionService.class, CurrentUserService.class})
+@Import(SubscriptionService.class)
 @TestPropertySource(properties = {
 		"spring.jpa.hibernate.ddl-auto=create-drop",
 		"spring.jpa.open-in-view=false"
@@ -61,13 +59,7 @@ class SubscriptionServiceJpaTest {
 
 	@Test
 	void subscribe_createsSubscription() {
-		var auth = new UsernamePasswordAuthenticationToken(
-				new MddUserDetails(user),
-				null,
-				new MddUserDetails(user).getAuthorities()
-		);
-
-		TopicResponse dto = subscriptionService.subscribe(topic.getId(), auth);
+		TopicResponse dto = subscriptionService.subscribe(topic.getId(), user.getId());
 
 		assertThat(dto.getId()).isEqualTo(topic.getId());
 		assertThat(subscriptionRepository.existsByUserAndTopic(user, topic)).isTrue();
