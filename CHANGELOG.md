@@ -2,6 +2,12 @@
 
 Toutes les évolutions notables du projet MDD. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Documentation
+- README : le fichier `.env` n'est lu que par Docker Compose.
+- Justificatif 1.9.1 : la page listant tous les articles (`/posts`) est décrite comme accessible par son adresse uniquement ; la FAQ renvoie vers la page « Thèmes » pour découvrir de nouveaux thèmes.
+
 ## [1.1.1] - 2026-12-07
 
 ### Modifications
