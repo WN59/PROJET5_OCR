@@ -119,7 +119,7 @@ public class AuthService {
 
 	/**
 	 * Modifie l'e-mail, le nom d'utilisateur et, s'il est renseigné, le mot de passe.
-	 * Un nouveau JWT est émis car le nom d'utilisateur fait partie du jeton.
+	 * Un nouveau JWT est renvoyé, avec une durée de validité remise à zéro.
 	 *
 	 * @param authentication authentification de l'utilisateur connecté
 	 * @param request nouvelles valeurs ; mot de passe vide = inchangé
