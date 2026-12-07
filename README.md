@@ -45,7 +45,7 @@ Détails et justification des choix : [`docs/Justificatif_choix_techniques.pdf`]
 ## Démarrage
 
 ```bash
-# 1. Variables d'environnement (optionnel : les valeurs par défaut marchent en local)
+# 1. Variables de Docker Compose (optionnel : les valeurs par défaut marchent en local)
 cp .env.example .env
 
 # 2. Base de données (à lancer avant le back)
@@ -96,6 +96,8 @@ docker compose up -d
 | `MDD_JWT_EXPIRATION_MS` | Durée de vie du jeton | 86 400 000 (24 h) |
 
 `.env` n'est jamais commité ; `.env.example` sert de modèle.
+
+Le fichier `.env` est lu par **Docker Compose** uniquement (MySQL et phpMyAdmin). L'API lancée avec `./mvnw spring-boot:run` ne le lit pas : elle prend les variables d'environnement du terminal, sinon ses valeurs par défaut, identiques à celles de Docker. Si vous changez `MYSQL_USER` ou `MYSQL_PASSWORD` dans `.env`, définissez aussi `SPRING_DATASOURCE_USERNAME` et `SPRING_DATASOURCE_PASSWORD` dans le terminal avant de lancer l'API.
 
 ## API
 
