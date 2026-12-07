@@ -2,7 +2,7 @@
 
 Toutes les évolutions notables du projet MDD. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.1.0] - 2026-12-07
 
 ### Modifications
 - La base est créée par deux scripts SQL (`database/01-schema.sql`, `database/02-data.sql`) joués par l'image MySQL au premier démarrage ; Hibernate vérifie le schéma (`ddl-auto=validate`) au lieu de le générer. La classe `DataInitializer` est supprimée. Une base existante continue de fonctionner ; `docker compose down -v` la recrée avec les données de démo.
@@ -57,5 +57,6 @@ Première version livrée du MVP MDD pour ORION.
 | 7 | Tests, revue technique et documentation | #18 |
 | 8 | Nettoyage, audit Lighthouse, préparation de la release | #20 |
 
+[1.1.0]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.1.0
 [1.0.1]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.0.1
 [1.0.0]: https://github.com/WN59/PROJET5_OCR/releases/tag/v1.0.0
