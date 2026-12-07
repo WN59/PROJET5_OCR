@@ -13,7 +13,6 @@ import com.openclassrooms.mddapi.exception.UnauthorizedException;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
 import com.openclassrooms.mddapi.security.JwtService;
-import com.openclassrooms.mddapi.security.MddUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,8 +20,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -52,17 +49,11 @@ class AuthServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		authService = new AuthService(userRepository, subscriptionRepository, passwordEncoder, jwtService,
-				new CurrentUserService(userRepository));
+		authService = new AuthService(userRepository, subscriptionRepository, passwordEncoder, jwtService);
 	}
 
 	private static User alice() {
 		return User.builder().id(1L).email("alice@mdd.local").username("alice").passwordHash("hash").build();
-	}
-
-	private static Authentication authOf(User user) {
-		MddUserDetails details = new MddUserDetails(user);
-		return new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities());
 	}
 
 	@Nested
@@ -177,10 +168,11 @@ class AuthServiceTest {
 	void meReturnsProfileWithSubscriptions() {
 		User alice = alice();
 		Topic java = Topic.builder().id(3L).name("Java").description("JVM").build();
+		when(userRepository.findById(1L)).thenReturn(Optional.of(alice));
 		when(subscriptionRepository.findByUserWithTopic(alice))
 				.thenReturn(List.of(Subscription.builder().user(alice).topic(java).build()));
 
-		UserProfileResponse profile = authService.me(authOf(alice));
+		UserProfileResponse profile = authService.me(1L);
 
 		assertThat(profile.getEmail()).isEqualTo("alice@mdd.local");
 		assertThat(profile.getSubscriptions()).extracting("name").containsExactly("Java");
@@ -207,7 +199,7 @@ class AuthServiceTest {
 			when(userRepository.save(alice)).thenReturn(alice);
 			when(jwtService.generateToken(1L)).thenReturn("new-jwt");
 
-			AuthResponse response = authService.updateProfile(authOf(alice()),
+			AuthResponse response = authService.updateProfile(1L,
 					request("Alice2@mdd.local", "alice2", "NewPass1!"));
 
 			assertThat(alice.getEmail()).isEqualTo("alice2@mdd.local");
@@ -224,7 +216,7 @@ class AuthServiceTest {
 			when(userRepository.findByUsername("alice")).thenReturn(Optional.of(alice));
 			when(userRepository.save(alice)).thenReturn(alice);
 
-			authService.updateProfile(authOf(alice), request("alice@mdd.local", "alice", ""));
+			authService.updateProfile(1L, request("alice@mdd.local", "alice", ""));
 
 			assertThat(alice.getPasswordHash()).isEqualTo("hash");
 			verify(passwordEncoder, never()).encode(anyString());
@@ -236,7 +228,7 @@ class AuthServiceTest {
 			when(userRepository.findById(1L)).thenReturn(Optional.of(alice()));
 			when(userRepository.findByEmail("bob@mdd.local")).thenReturn(Optional.of(bob));
 
-			assertThatThrownBy(() -> authService.updateProfile(authOf(alice()), request("bob@mdd.local", "alice", "")))
+			assertThatThrownBy(() -> authService.updateProfile(1L, request("bob@mdd.local", "alice", "")))
 					.isInstanceOf(ConflictException.class);
 		}
 
@@ -247,7 +239,7 @@ class AuthServiceTest {
 			when(userRepository.findByEmail("alice@mdd.local")).thenReturn(Optional.empty());
 			when(userRepository.findByUsername("bob")).thenReturn(Optional.of(bob));
 
-			assertThatThrownBy(() -> authService.updateProfile(authOf(alice()), request("alice@mdd.local", "bob", "")))
+			assertThatThrownBy(() -> authService.updateProfile(1L, request("alice@mdd.local", "bob", "")))
 					.isInstanceOf(ConflictException.class);
 		}
 
@@ -255,7 +247,7 @@ class AuthServiceTest {
 		void rejectsDeletedAccount() {
 			when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
-			assertThatThrownBy(() -> authService.updateProfile(authOf(alice()), request("a@mdd.local", "alice", "")))
+			assertThatThrownBy(() -> authService.updateProfile(1L, request("a@mdd.local", "alice", "")))
 					.isInstanceOf(UnauthorizedException.class);
 		}
 	}

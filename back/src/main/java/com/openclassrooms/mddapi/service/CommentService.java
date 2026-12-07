@@ -8,9 +8,9 @@ import com.openclassrooms.mddapi.entity.User;
 import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.CommentRepository;
 import com.openclassrooms.mddapi.repository.PostRepository;
+import com.openclassrooms.mddapi.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,17 +26,17 @@ public class CommentService {
 
 	private final CommentRepository commentRepository;
 	private final PostRepository postRepository;
-	private final CurrentUserService currentUserService;
+	private final UserRepository userRepository;
 
 	/** Injection des dépendances par constructeur. */
 	public CommentService(
 			CommentRepository commentRepository,
 			PostRepository postRepository,
-			CurrentUserService currentUserService
+			UserRepository userRepository
 	) {
 		this.commentRepository = commentRepository;
 		this.postRepository = postRepository;
-		this.currentUserService = currentUserService;
+		this.userRepository = userRepository;
 	}
 
 	/**
@@ -60,15 +60,16 @@ public class CommentService {
 	 *
 	 * @param postId identifiant de l'article commenté
 	 * @param request contenu du commentaire
-	 * @param authentication authentification de l'auteur
+	 * @param userId identifiant de l'auteur (utilisateur connecté)
 	 * @return le commentaire créé
 	 * @throws ResourceNotFoundException si l'article n'existe pas
 	 */
 	@Transactional
-	public CommentResponse create(Long postId, CreateCommentRequest request, Authentication authentication) {
+	public CommentResponse create(Long postId, CreateCommentRequest request, Long userId) {
 		Post post = postRepository.findById(postId)
 				.orElseThrow(() -> new ResourceNotFoundException("Article introuvable."));
-		User author = currentUserService.load(authentication);
+		// Référence vers l'auteur : Hibernate ne lit la ligne que lorsque la réponse demande son nom.
+		User author = userRepository.getReferenceById(userId);
 
 		Comment saved = commentRepository.save(Comment.builder()
 				.content(request.getContent().trim())
@@ -76,9 +77,9 @@ public class CommentService {
 				.author(author)
 				.build());
 
-		// Article et auteur sont déjà chargés, la date est remplie par @PrePersist : pas besoin de relire la base.
+		// La date est remplie par @PrePersist : la réponse se construit sans relire le commentaire.
 		log.info("Commentaire créé - commentId={}, postId={}, authorId={}",
-				saved.getId(), postId, author.getId());
+				saved.getId(), postId, userId);
 		return CommentResponse.fromEntity(saved);
 	}
 

@@ -9,6 +9,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.oneOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -54,6 +58,15 @@ class SecurityIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.username").value("alice"))
 				.andExpect(jsonPath("$.subscriptions").isArray());
+	}
+
+	@Test
+	void feedWithTokenContainsOnlyFollowedTopics() throws Exception {
+		// Chaîne complète : JWT -> @AuthenticationPrincipal -> service -> base H2 (alice suit Java, Angular, Sécurité).
+		mockMvc.perform(get("/api/posts/feed").header("Authorization", "Bearer " + loginAsAlice()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", not(empty())))
+				.andExpect(jsonPath("$[*].topicName", everyItem(oneOf("Java", "Angular", "Sécurité"))));
 	}
 
 	@Test

@@ -15,7 +15,6 @@ import com.openclassrooms.mddapi.repository.UserRepository;
 import com.openclassrooms.mddapi.security.JwtService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,21 +34,18 @@ public class AuthService {
 	private final SubscriptionRepository subscriptionRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
-	private final CurrentUserService currentUserService;
 
 	/** Injection des dépendances par constructeur. */
 	public AuthService(
 			UserRepository userRepository,
 			SubscriptionRepository subscriptionRepository,
 			PasswordEncoder passwordEncoder,
-			JwtService jwtService,
-			CurrentUserService currentUserService
+			JwtService jwtService
 	) {
 		this.userRepository = userRepository;
 		this.subscriptionRepository = subscriptionRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
-		this.currentUserService = currentUserService;
 	}
 
 	/**
@@ -109,29 +105,29 @@ public class AuthService {
 	/**
 	 * Renvoie le profil de l'utilisateur connecté avec ses abonnements.
 	 *
-	 * @param authentication authentification construite par le filtre JWT
+	 * @param userId identifiant de l'utilisateur connecté
 	 * @return e-mail, nom d'utilisateur et thèmes suivis
-	 * @throws UnauthorizedException si la requête n'est pas authentifiée
+	 * @throws UnauthorizedException si le compte n'existe plus
 	 */
 	@Transactional(readOnly = true)
-	public UserProfileResponse me(Authentication authentication) {
-		User user = currentUserService.fromToken(authentication);
-		return toProfile(user);
+	public UserProfileResponse me(Long userId) {
+		return toProfile(findUser(userId));
 	}
 
 	/**
 	 * Modifie l'e-mail, le nom d'utilisateur et, s'il est renseigné, le mot de passe.
 	 * Un nouveau JWT est renvoyé, avec une durée de validité remise à zéro.
 	 *
-	 * @param authentication authentification de l'utilisateur connecté
+	 * @param userId identifiant de l'utilisateur connecté
 	 * @param request nouvelles valeurs ; mot de passe vide = inchangé
 	 * @return un JWT rafraîchi et le profil à jour
 	 * @throws ConflictException si l'e-mail ou le nom est déjà pris par un autre compte
 	 * @throws UnauthorizedException si le compte n'existe plus
 	 */
 	@Transactional
-	public AuthResponse updateProfile(Authentication authentication, UpdateProfileRequest request) {
-		User user = currentUserService.load(authentication);
+	public AuthResponse updateProfile(Long userId, UpdateProfileRequest request) {
+		// Relu dans cette transaction : les modifications ci-dessous sont enregistrées en base.
+		User user = findUser(userId);
 
 		String email = request.getEmail().trim().toLowerCase();
 		String username = request.getUsername().trim();
@@ -158,6 +154,15 @@ public class AuthService {
 		User saved = userRepository.save(user);
 		log.info("Profil mis à jour - userId={}", saved.getId());
 		return toAuthResponse(saved);
+	}
+
+	/**
+	 * Charge l'utilisateur connecté. Le compte existe toujours en pratique : le filtre JWT vient
+	 * de le relire en base pour authentifier la requête.
+	 */
+	private User findUser(Long userId) {
+		return userRepository.findById(userId)
+				.orElseThrow(() -> new UnauthorizedException("Authentification requise."));
 	}
 
 	private AuthResponse toAuthResponse(User user) {

@@ -5,11 +5,12 @@ import com.openclassrooms.mddapi.dto.request.RegisterRequest;
 import com.openclassrooms.mddapi.dto.request.UpdateProfileRequest;
 import com.openclassrooms.mddapi.dto.response.AuthResponse;
 import com.openclassrooms.mddapi.dto.response.UserProfileResponse;
+import com.openclassrooms.mddapi.security.MddUserDetails;
 import com.openclassrooms.mddapi.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -57,27 +58,27 @@ public class AuthController {
 	/**
 	 * Profil de l'utilisateur connecté, avec ses abonnements.
 	 *
-	 * @param authentication utilisateur authentifié par le JWT
+	 * @param currentUser utilisateur connecté, fourni par Spring Security à partir du JWT
 	 * @return {@code 200} avec le profil
 	 */
 	@GetMapping("/me")
-	public ResponseEntity<UserProfileResponse> me(Authentication authentication) {
-		return ResponseEntity.ok(authService.me(authentication));
+	public ResponseEntity<UserProfileResponse> me(@AuthenticationPrincipal MddUserDetails currentUser) {
+		return ResponseEntity.ok(authService.me(currentUser.getId()));
 	}
 
 	/**
 	 * Mise à jour du profil (nom, e-mail, mot de passe optionnel).
 	 *
-	 * @param authentication utilisateur authentifié par le JWT
+	 * @param currentUser utilisateur connecté, fourni par Spring Security à partir du JWT
 	 * @param request nouvelles valeurs
 	 * @return {@code 200} avec un JWT rafraîchi ; {@code 400} si les données sont invalides ;
 	 *         {@code 409} si l'e-mail ou le nom est pris par un autre compte
 	 */
 	@PutMapping("/me")
 	public ResponseEntity<AuthResponse> updateProfile(
-			Authentication authentication,
+			@AuthenticationPrincipal MddUserDetails currentUser,
 			@Valid @RequestBody UpdateProfileRequest request
 	) {
-		return ResponseEntity.ok(authService.updateProfile(authentication, request));
+		return ResponseEntity.ok(authService.updateProfile(currentUser.getId(), request));
 	}
 }

@@ -1,11 +1,12 @@
 package com.openclassrooms.mddapi.controller;
 
 import com.openclassrooms.mddapi.dto.response.TopicResponse;
+import com.openclassrooms.mddapi.security.MddUserDetails;
 import com.openclassrooms.mddapi.service.SubscriptionService;
 import com.openclassrooms.mddapi.service.TopicService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,16 +46,16 @@ public class TopicController {
 	 * Abonne l'utilisateur authentifié au thème donné.
 	 *
 	 * @param topicId identifiant du thème
-	 * @param authentication utilisateur authentifié par le JWT
+	 * @param currentUser utilisateur connecté, fourni par Spring Security à partir du JWT
 	 * @return {@code 201} avec le thème suivi ; {@code 404} si le thème n'existe pas ;
 	 *         {@code 409} si l'utilisateur est déjà abonné
 	 */
 	@PostMapping("/{topicId}/subscribe")
 	public ResponseEntity<TopicResponse> subscribe(
 			@PathVariable Long topicId,
-			Authentication authentication
+			@AuthenticationPrincipal MddUserDetails currentUser
 	) {
-		TopicResponse topic = subscriptionService.subscribe(topicId, authentication);
+		TopicResponse topic = subscriptionService.subscribe(topicId, currentUser.getId());
 		return ResponseEntity.status(HttpStatus.CREATED).body(topic);
 	}
 
@@ -62,15 +63,15 @@ public class TopicController {
 	 * Désabonne l'utilisateur authentifié du thème donné.
 	 *
 	 * @param topicId identifiant du thème
-	 * @param authentication utilisateur authentifié par le JWT
+	 * @param currentUser utilisateur connecté, fourni par Spring Security à partir du JWT
 	 * @return {@code 204} ; {@code 404} si le thème n'existe pas ou si l'utilisateur n'y est pas abonné
 	 */
 	@DeleteMapping("/{topicId}/subscribe")
 	public ResponseEntity<Void> unsubscribe(
 			@PathVariable Long topicId,
-			Authentication authentication
+			@AuthenticationPrincipal MddUserDetails currentUser
 	) {
-		subscriptionService.unsubscribe(topicId, authentication);
+		subscriptionService.unsubscribe(topicId, currentUser.getId());
 		return ResponseEntity.noContent().build();
 	}
 }

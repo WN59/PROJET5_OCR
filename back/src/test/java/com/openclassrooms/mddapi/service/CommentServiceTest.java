@@ -10,15 +10,12 @@ import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.CommentRepository;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
-import com.openclassrooms.mddapi.security.MddUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 
 import java.time.Instant;
 import java.util.List;
@@ -45,17 +42,14 @@ class CommentServiceTest {
 
 	private User bob;
 	private Post post;
-	private Authentication auth;
 
 	@BeforeEach
 	void setUp() {
-		commentService = new CommentService(commentRepository, postRepository, new CurrentUserService(userRepository));
+		commentService = new CommentService(commentRepository, postRepository, userRepository);
 		bob = User.builder().id(2L).email("bob@mdd.local").username("bob").passwordHash("h").build();
 		User alice = User.builder().id(1L).username("alice").build();
 		Topic java = Topic.builder().id(3L).name("Java").build();
 		post = Post.builder().id(7L).title("T").content("C").topic(java).author(alice).build();
-		MddUserDetails details = new MddUserDetails(bob);
-		auth = new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities());
 	}
 
 	@Test
@@ -86,14 +80,14 @@ class CommentServiceTest {
 		CreateCommentRequest request = new CreateCommentRequest();
 		request.setContent("  Merci ! ");
 		when(postRepository.findById(7L)).thenReturn(Optional.of(post));
-		when(userRepository.findById(2L)).thenReturn(Optional.of(bob));
+		when(userRepository.getReferenceById(2L)).thenReturn(bob);
 		when(commentRepository.save(any(Comment.class))).thenAnswer(inv -> {
 			Comment saved = inv.getArgument(0);
 			saved.setId(11L);
 			return saved;
 		});
 
-		CommentResponse created = commentService.create(7L, request, auth);
+		CommentResponse created = commentService.create(7L, request, 2L);
 
 		ArgumentCaptor<Comment> saved = ArgumentCaptor.forClass(Comment.class);
 		verify(commentRepository).save(saved.capture());
@@ -111,7 +105,7 @@ class CommentServiceTest {
 		request.setContent("Merci");
 		when(postRepository.findById(99L)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> commentService.create(99L, request, auth))
+		assertThatThrownBy(() -> commentService.create(99L, request, 2L))
 				.isInstanceOf(ResourceNotFoundException.class);
 		verify(commentRepository, never()).save(any());
 	}

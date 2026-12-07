@@ -10,9 +10,9 @@ import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.PostRepository;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
+import com.openclassrooms.mddapi.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,19 +29,19 @@ public class PostService {
 
 	private final PostRepository postRepository;
 	private final TopicRepository topicRepository;
-	private final CurrentUserService currentUserService;
+	private final UserRepository userRepository;
 	private final SubscriptionRepository subscriptionRepository;
 
 	/** Injection des dépendances par constructeur. */
 	public PostService(
 			PostRepository postRepository,
 			TopicRepository topicRepository,
-			CurrentUserService currentUserService,
+			UserRepository userRepository,
 			SubscriptionRepository subscriptionRepository
 	) {
 		this.postRepository = postRepository;
 		this.topicRepository = topicRepository;
-		this.currentUserService = currentUserService;
+		this.userRepository = userRepository;
 		this.subscriptionRepository = subscriptionRepository;
 	}
 
@@ -74,14 +74,15 @@ public class PostService {
 	/**
 	 * Fil d'actualité : articles des thèmes auxquels l'utilisateur est abonné.
 	 *
-	 * @param authentication authentification de l'utilisateur connecté
+	 * @param userId identifiant de l'utilisateur connecté
 	 * @param sort {@code asc} (plus ancien d'abord) ou {@code desc} (défaut, plus récent d'abord) ;
 	 *             toute autre valeur vaut {@code desc}
 	 * @return les articles des thèmes suivis ; liste vide sans abonnement
 	 */
 	@Transactional(readOnly = true)
-	public List<PostResponse> findFeed(Authentication authentication, String sort) {
-		User user = currentUserService.load(authentication);
+	public List<PostResponse> findFeed(Long userId, String sort) {
+		// Référence sans requête SQL : la recherche des abonnements n'a besoin que de l'identifiant.
+		User user = userRepository.getReferenceById(userId);
 		List<Long> topicIds = subscriptionRepository.findByUserWithTopic(user).stream()
 				.map(Subscription::getTopic)
 				.map(Topic::getId)
@@ -97,7 +98,7 @@ public class PostService {
 				: postRepository.findByTopicIdsOrderByCreatedAtDesc(topicIds);
 
 		log.debug("Feed - userId={}, topics={}, posts={}, sort={}",
-				user.getId(), topicIds.size(), posts.size(), ascending ? "asc" : "desc");
+				userId, topicIds.size(), posts.size(), ascending ? "asc" : "desc");
 
 		return posts.stream().map(PostResponse::fromEntity).toList();
 	}
@@ -106,13 +107,14 @@ public class PostService {
 	 * Publie un article. L'auteur (utilisateur connecté) et la date sont fixés par le serveur.
 	 *
 	 * @param request thème, titre et contenu (titre et contenu sont nettoyés des espaces)
-	 * @param authentication authentification de l'auteur
+	 * @param userId identifiant de l'auteur (utilisateur connecté)
 	 * @return l'article créé
 	 * @throws ResourceNotFoundException si le thème n'existe pas
 	 */
 	@Transactional
-	public PostResponse create(CreatePostRequest request, Authentication authentication) {
-		User author = currentUserService.load(authentication);
+	public PostResponse create(CreatePostRequest request, Long userId) {
+		// Référence vers l'auteur : Hibernate ne lit la ligne que lorsque la réponse demande son nom.
+		User author = userRepository.getReferenceById(userId);
 		Topic topic = topicRepository.findById(request.getTopicId())
 				.orElseThrow(() -> new ResourceNotFoundException("Thème introuvable."));
 
@@ -123,9 +125,9 @@ public class PostService {
 				.author(author)
 				.build());
 
-		// Auteur et thème sont déjà chargés, la date est remplie par @PrePersist : pas besoin de relire la base.
+		// La date est remplie par @PrePersist : la réponse se construit sans relire l'article.
 		log.info("Article créé - postId={}, authorId={}, topicId={}",
-				post.getId(), author.getId(), topic.getId());
+				post.getId(), userId, topic.getId());
 		return PostResponse.fromEntity(post);
 	}
 }

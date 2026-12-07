@@ -8,14 +8,11 @@ import com.openclassrooms.mddapi.exception.ResourceNotFoundException;
 import com.openclassrooms.mddapi.repository.SubscriptionRepository;
 import com.openclassrooms.mddapi.repository.TopicRepository;
 import com.openclassrooms.mddapi.repository.UserRepository;
-import com.openclassrooms.mddapi.security.MddUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 
 import java.util.Optional;
 
@@ -42,17 +39,13 @@ class SubscriptionServiceTest {
 
 	private User alice;
 	private Topic java;
-	private Authentication auth;
 
 	@BeforeEach
 	void setUp() {
-		subscriptionService = new SubscriptionService(subscriptionRepository, topicRepository,
-				new CurrentUserService(userRepository));
+		subscriptionService = new SubscriptionService(subscriptionRepository, topicRepository, userRepository);
 		alice = User.builder().id(1L).username("alice").passwordHash("h").build();
 		java = Topic.builder().id(3L).name("Java").description("JVM").build();
-		MddUserDetails details = new MddUserDetails(alice);
-		auth = new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities());
-		when(userRepository.findById(1L)).thenReturn(Optional.of(alice));
+		when(userRepository.getReferenceById(1L)).thenReturn(alice);
 	}
 
 	@Test
@@ -60,7 +53,7 @@ class SubscriptionServiceTest {
 		when(topicRepository.findById(3L)).thenReturn(Optional.of(java));
 		when(subscriptionRepository.existsByUserAndTopic(alice, java)).thenReturn(true);
 
-		assertThatThrownBy(() -> subscriptionService.subscribe(3L, auth)).isInstanceOf(ConflictException.class);
+		assertThatThrownBy(() -> subscriptionService.subscribe(3L, 1L)).isInstanceOf(ConflictException.class);
 		verify(subscriptionRepository, never()).save(any());
 	}
 
@@ -68,7 +61,7 @@ class SubscriptionServiceTest {
 	void subscribingToUnknownTopicFails() {
 		when(topicRepository.findById(42L)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> subscriptionService.subscribe(42L, auth))
+		assertThatThrownBy(() -> subscriptionService.subscribe(42L, 1L))
 				.isInstanceOf(ResourceNotFoundException.class);
 	}
 
@@ -78,7 +71,7 @@ class SubscriptionServiceTest {
 		when(topicRepository.findById(3L)).thenReturn(Optional.of(java));
 		when(subscriptionRepository.findByUserAndTopic(alice, java)).thenReturn(Optional.of(subscription));
 
-		subscriptionService.unsubscribe(3L, auth);
+		subscriptionService.unsubscribe(3L, 1L);
 
 		verify(subscriptionRepository).delete(subscription);
 	}
@@ -88,7 +81,7 @@ class SubscriptionServiceTest {
 		when(topicRepository.findById(3L)).thenReturn(Optional.of(java));
 		when(subscriptionRepository.findByUserAndTopic(alice, java)).thenReturn(Optional.empty());
 
-		assertThatThrownBy(() -> subscriptionService.unsubscribe(3L, auth))
+		assertThatThrownBy(() -> subscriptionService.unsubscribe(3L, 1L))
 				.isInstanceOf(ResourceNotFoundException.class);
 		verify(subscriptionRepository, never()).delete(any());
 	}

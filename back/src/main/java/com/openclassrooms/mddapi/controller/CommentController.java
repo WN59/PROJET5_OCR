@@ -2,11 +2,12 @@ package com.openclassrooms.mddapi.controller;
 
 import com.openclassrooms.mddapi.dto.request.CreateCommentRequest;
 import com.openclassrooms.mddapi.dto.response.CommentResponse;
+import com.openclassrooms.mddapi.security.MddUserDetails;
 import com.openclassrooms.mddapi.service.CommentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,7 +47,7 @@ public class CommentController {
 	 *
 	 * @param postId identifiant de l'article
 	 * @param request contenu du commentaire
-	 * @param authentication auteur authentifié par le JWT
+	 * @param currentUser auteur connecté, fourni par Spring Security à partir du JWT
 	 * @return {@code 201} avec le commentaire ; {@code 400} si le contenu est vide ;
 	 *         {@code 404} si l'article n'existe pas
 	 */
@@ -54,9 +55,9 @@ public class CommentController {
 	public ResponseEntity<CommentResponse> createComment(
 			@PathVariable Long postId,
 			@Valid @RequestBody CreateCommentRequest request,
-			Authentication authentication
+			@AuthenticationPrincipal MddUserDetails currentUser
 	) {
 		return ResponseEntity.status(HttpStatus.CREATED)
-				.body(commentService.create(postId, request, authentication));
+				.body(commentService.create(postId, request, currentUser.getId()));
 	}
 }

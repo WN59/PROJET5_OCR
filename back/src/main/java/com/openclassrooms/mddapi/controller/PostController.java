@@ -2,11 +2,12 @@ package com.openclassrooms.mddapi.controller;
 
 import com.openclassrooms.mddapi.dto.request.CreatePostRequest;
 import com.openclassrooms.mddapi.dto.response.PostResponse;
+import com.openclassrooms.mddapi.security.MddUserDetails;
 import com.openclassrooms.mddapi.service.PostService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,16 +45,16 @@ public class PostController {
 	/**
 	 * Fil d'actualité de l'utilisateur connecté (thèmes abonnés).
 	 *
-	 * @param authentication utilisateur authentifié par le JWT
+	 * @param currentUser utilisateur connecté, fourni par Spring Security à partir du JWT
 	 * @param sort {@code desc} (défaut, plus récent d'abord) ou {@code asc}
 	 * @return {@code 200} avec les articles des thèmes suivis
 	 */
 	@GetMapping("/feed")
 	public ResponseEntity<List<PostResponse>> feed(
-			Authentication authentication,
+			@AuthenticationPrincipal MddUserDetails currentUser,
 			@RequestParam(defaultValue = "desc") String sort
 	) {
-		return ResponseEntity.ok(postService.findFeed(authentication, sort));
+		return ResponseEntity.ok(postService.findFeed(currentUser.getId(), sort));
 	}
 
 	/**
@@ -71,15 +72,15 @@ public class PostController {
 	 * Création d'un article par l'utilisateur connecté ; auteur et date sont fixés par le serveur.
 	 *
 	 * @param request thème, titre et contenu
-	 * @param authentication auteur authentifié par le JWT
+	 * @param currentUser auteur connecté, fourni par Spring Security à partir du JWT
 	 * @return {@code 201} avec l'article ; {@code 400} si les données sont invalides ;
 	 *         {@code 404} si le thème n'existe pas
 	 */
 	@PostMapping
 	public ResponseEntity<PostResponse> createPost(
 			@Valid @RequestBody CreatePostRequest request,
-			Authentication authentication
+			@AuthenticationPrincipal MddUserDetails currentUser
 	) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(postService.create(request, authentication));
+		return ResponseEntity.status(HttpStatus.CREATED).body(postService.create(request, currentUser.getId()));
 	}
 }
