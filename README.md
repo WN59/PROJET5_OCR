@@ -167,7 +167,7 @@ Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/REA
 
 | Niveau | Outils | Commande | Résultat |
 |--------|--------|----------|----------|
-| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 85 tests, couverture 97 % des lignes |
+| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 82 tests, couverture 97 % des lignes |
 | Front : unitaires (services, composants, guard, intercepteur) | Jest + jest-preset-angular | `cd front && npm test` | 65 tests |
 | Front : couverture | Jest | `cd front && npm run test:coverage` | 94 % des lignes |
 | Parcours de bout en bout | Cypress | `cd front && npm run e2e` | 6 scénarios |
