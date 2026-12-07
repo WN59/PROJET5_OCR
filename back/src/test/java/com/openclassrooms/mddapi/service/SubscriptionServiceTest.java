@@ -12,7 +12,6 @@ import com.openclassrooms.mddapi.security.MddUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -39,7 +38,6 @@ class SubscriptionServiceTest {
 	@Mock
 	private UserRepository userRepository;
 
-	@InjectMocks
 	private SubscriptionService subscriptionService;
 
 	private User alice;
@@ -48,6 +46,8 @@ class SubscriptionServiceTest {
 
 	@BeforeEach
 	void setUp() {
+		subscriptionService = new SubscriptionService(subscriptionRepository, topicRepository,
+				new CurrentUserService(userRepository));
 		alice = User.builder().id(1L).username("alice").passwordHash("h").build();
 		java = Topic.builder().id(3L).name("Java").description("JVM").build();
 		MddUserDetails details = new MddUserDetails(alice);

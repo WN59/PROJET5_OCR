@@ -8,7 +8,7 @@ Projet 5 du parcours *Développeur Full-Stack Java et Angular* d'OpenClassrooms,
 
 ![CI](https://github.com/WN59/PROJET5_OCR/actions/workflows/ci.yml/badge.svg)
 
-Version **1.0.1** : voir le [CHANGELOG](CHANGELOG.md).
+Version **1.1.0** : voir le [CHANGELOG](CHANGELOG.md).
 
 ## Fonctionnalités
 
@@ -167,7 +167,7 @@ Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/REA
 
 | Niveau | Outils | Commande | Résultat |
 |--------|--------|----------|----------|
-| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 82 tests, couverture 97 % des lignes |
+| Back : unitaires, tranches web et JPA, intégration sécurité | JUnit 5, Mockito, MockMvc, H2 | `cd back && ./mvnw verify` | 85 tests, couverture 97 % des lignes |
 | Front : unitaires (services, composants, guard, intercepteur) | Jest + jest-preset-angular | `cd front && npm test` | 65 tests |
 | Front : couverture | Jest | `cd front && npm run test:coverage` | 94 % des lignes |
 | Parcours de bout en bout | Cypress | `cd front && npm run e2e` | 6 scénarios |
@@ -185,6 +185,16 @@ Une collection Postman prête à l'emploi est fournie : [`postman/`](postman/REA
 - **E2E** : l'application doit tourner (MySQL Docker, API sur `:8080`, front sur `:4200`) et Google Chrome doit être installé (`npm run e2e` lance Chrome en mode headless). Chaque scénario crée son propre utilisateur, les comptes de démonstration ne sont pas modifiés. `npm run e2e:open` ouvre l'interface interactive de Cypress.
 - **Captures d'écran** de l'interface (annexes du justificatif) : `cd front && npm run captures` (application démarrée, Chrome installé) ; images dans `front/cypress/screenshots/`.
 - **CI** : GitHub Actions (`.github/workflows/ci.yml`) lance le build et les tests back et front à chaque push sur `main` et à chaque pull request, et publie les rapports de couverture.
+
+## Documentation du code
+
+Les classes du back sont commentées en Javadoc (en français). Pour générer la documentation HTML :
+
+```bash
+cd back && ./mvnw javadoc:javadoc
+```
+
+Puis ouvrir `back/target/reports/apidocs/index.html` dans un navigateur. La commande échoue si un commentaire est mal formé.
 
 ## Structure du dépôt
 
