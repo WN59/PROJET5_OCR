@@ -6,7 +6,8 @@ Toutes les évolutions notables du projet MDD. Format inspiré de [Keep a Change
 
 ### Documentation
 - README : le fichier `.env` n'est lu que par Docker Compose.
-- Justificatif 1.9.1 : la page listant tous les articles (`/posts`) est décrite comme accessible par son adresse uniquement ; la FAQ renvoie vers la page « Thèmes » pour découvrir de nouveaux thèmes.
+- Justificatif 1.9.1 : la page listant tous les articles (`/posts`) est décrite comme accessible par son adresse uniquement, et la FAQ renvoie vers la page « Thèmes » pour découvrir de nouveaux thèmes.
+- Justificatif 1.9.2 : ponctuation allégée (points-virgules remplacés par des virgules ou des points), sans changement de contenu.
 
 ## [1.1.1] - 2026-12-07
 
